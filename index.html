@@ -243,6 +243,19 @@ input.up{text-transform:uppercase}
 /* tasto lavanda: assegnare la scheda a un meccanico */
 button.lav{background:var(--gm);border-color:var(--gm);color:var(--gmi);font-weight:600}
 .assegna{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+/* archivio: contatore colorato (verde → rosso verso 300) e scelta del mese */
+.acount{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--ac);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.acnum{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.acnum b{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:34px;line-height:1;color:var(--act)}
+.acnum span{color:var(--mut);font-size:14px}
+.acbar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden}
+.acbar i{display:block;height:100%;background:var(--ac);border-radius:999px}
+.acwarn{margin:0;font-size:14px;color:var(--act)}
+.acount.pieno{background:color-mix(in srgb,var(--ac) 9%,var(--card))}
+.amese{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.amese select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.amese select:disabled{color:var(--mut)}
+.adel{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .dot.gd-r{background:var(--gr)}.dot.gd-v{background:var(--gv)}.dot.gd-m{background:var(--gm)}
 .invg{display:flex;flex-wrap:wrap;gap:8px 18px}
 .editbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -608,7 +621,7 @@ const coverSlot = () => { const c = S.draft.cop; if (c != null && photos[c]) ret
 function listItems(mode){
   const arch = mode === "arch";
   const all = arch ? archived() : items();
-  const rows = arch ? all.filter(it => matchQ(it, (S.qa || "").trim().toLowerCase())) : filtered();
+  const rows = arch ? archRows() : filtered();
   if (!all.length) return arch ? `<p class="empty">L'archivio è vuoto. Per archiviare una scheda, trascinala verso sinistra nell'elenco dei ritiri.</p>` : `<p class="empty">Ancora nessun ritiro. Tocca <b>Nuovo ritiro</b> per registrare la prima moto.</p>`;
   if (!rows.length) return `<p class="empty">Nessuna scheda trovata.</p>`;
   let anyL = false, anyR = false;
@@ -662,12 +675,73 @@ function viewList(){
     </div>
     <div class="list" id="list">${listItems()}</div>`;
 }
+/* Archivio: contatore fino a 300 schede, scelta di anno e mese, eliminazione di un mese intero */
+const ARCH_MAX = 300;
+const MESI = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
+// il mese del ritiro ("AAAA-MM"): la data di ritiro scritta nel modulo, altrimenti il giorno in cui è stata salvata
+const meseDi = it => { const d = /^\d{4}-\d{2}/.test(it.data || "") ? it.data : String(it.t || ""); return /^\d{4}-\d{2}/.test(d) ? d.slice(0, 7) : ""; };
+function archRows(){
+  const q = (S.qa || "").trim().toLowerCase();
+  return archived().filter(it => {
+    const m = meseDi(it);
+    if (S.aY && m.slice(0, 4) !== S.aY) return false;
+    if (S.aM && m.slice(5, 7) !== S.aM) return false;
+    return matchQ(it, q);
+  });
+}
+// colore del contatore: verde a 0, poi giallo e arancione, rosso pieno a 300 (e oltre)
+const archHue = n => Math.round(120 * (1 - Math.min(n, ARCH_MAX) / ARCH_MAX));
 function viewArchive(){
-  const n = archived().length;
+  const all = archived(), n = all.length, hue = archHue(n), pieno = n >= ARCH_MAX;
+  const col = `hsl(${hue} 72% 42%)`, colT = `hsl(${hue} 80% ${isDark() ? 62 : 34}%)`;
+  // anni e mesi in cui ci sono schede archiviate, con quante sono
+  const cnt = {}; all.forEach(it => { const m = meseDi(it); if (m) cnt[m] = (cnt[m] || 0) + 1; });
+  const anni = [...new Set(Object.keys(cnt).map(m => m.slice(0, 4)))].sort().reverse();
+  if (S.aY && !anni.includes(S.aY)) { S.aY = ""; S.aM = ""; }
+  const nAnno = y => Object.keys(cnt).filter(m => m.startsWith(y)).reduce((s, m) => s + cnt[m], 0);
+  const mesi = S.aY ? Object.keys(cnt).filter(m => m.startsWith(S.aY)).map(m => m.slice(5, 7)).sort() : [];
+  if (S.aM && !mesi.includes(S.aM)) S.aM = "";
+  // eliminare un mese intero: solo le schede che chi usa l'app può eliminare
+  const delMese = S.aY && S.aM ? archRows().filter(canDel) : [];
+  const nomeMese = S.aM ? `${MESI[+S.aM - 1].toLowerCase()} ${S.aY}` : "";
   return `<div class="dhead"><h2>Archivio</h2></div>
-    <p class="small mut">Le schede archiviate non compaiono nell'elenco dei ritiri, ma tutta la squadra può vederle qui. Può rimetterle nell'elenco chi le ha compilate, oppure un responsabile.${n ? ` In archivio: <b>${n}</b>.` : ""}</p>
+    <div class="acount${pieno ? " pieno" : ""}" style="--ac:${col};--act:${colT}">
+      <div class="acnum"><b>${n}</b><span>/ ${ARCH_MAX} schede in archivio</span></div>
+      <div class="acbar" role="progressbar" aria-label="Schede in archivio" aria-valuemin="0" aria-valuemax="${ARCH_MAX}" aria-valuenow="${n}"><i style="width:${Math.min(100, n / ARCH_MAX * 100)}%"></i></div>
+      ${pieno ? `<p class="acwarn"><b>Archivio pieno${n > ARCH_MAX ? `: ${n - ARCH_MAX} oltre il limite` : ""}.</b> Bisogna eliminare qualcosa: scegli anno e mese qui sotto per eliminare un mese intero, oppure trascina le schede una alla volta.</p>`
+        : n >= ARCH_MAX * 0.85 ? `<p class="acwarn">Ti stai avvicinando al limite di ${ARCH_MAX}: conviene eliminare i mesi più vecchi.</p>` : ""}
+    </div>
+    <p class="small mut">Le schede archiviate non compaiono nell'elenco dei ritiri, ma tutta la squadra può vederle qui. Può rimetterle nell'elenco chi le ha compilate, oppure un responsabile.</p>
+    ${anni.length ? `<div class="amese">
+      <label class="f">Anno<select id="aY"><option value="">Tutti gli anni</option>${anni.map(y => `<option value="${y}" ${S.aY === y ? "selected" : ""}>${y} (${nAnno(y)})</option>`).join("")}</select></label>
+      <label class="f">Mese del ritiro<select id="aM" ${S.aY ? "" : "disabled"}><option value="">${S.aY ? "Tutti i mesi" : "Scegli prima l'anno"}</option>${mesi.map(m => `<option value="${m}" ${S.aM === m ? "selected" : ""}>${MESI[+m - 1]} (${cnt[S.aY + "-" + m]})</option>`).join("")}</select></label>
+    </div>` : ""}
+    ${delMese.length ? `<div class="adel"><button class="danger" data-act="delmese" ${S.busy ? "disabled" : ""}>${S.busy ? esc(S.busy) : `Elimina tutto ${esc(nomeMese)} (${delMese.length} ${delMese.length === 1 ? "scheda" : "schede"})`}</button>
+      ${delMese.length < archRows().length ? `<span class="small mut">Le altre schede del mese le può eliminare solo chi le ha compilate o un responsabile.</span>` : ""}</div>` : ""}
     <input id="qa" type="search" placeholder="Cerca per cliente, marca o modello" aria-label="Cerca nell'archivio per cliente, marca o modello" value="${esc(S.qa || "")}">
     <div class="list" id="alist">${listItems("arch")}</div>`;
+}
+// elimina in una volta tutte le schede archiviate del mese scelto (con le loro foto)
+async function deleteMese(){
+  if (S.busy || !S.aY || !S.aM) return;
+  const list = archRows().filter(canDel); if (!list.length) return;
+  const nome = `${MESI[+S.aM - 1].toLowerCase()} ${S.aY}`;
+  const ok = await ask(`Eliminare tutto ${nome}?`, `${list.length === 1 ? "La scheda archiviata" : `Le ${list.length} schede archiviate`} di ${nome} ${list.length === 1 ? "verrà cancellata" : "verranno cancellate"} per sempre, con le foto. Non si potranno recuperare.`, `Sì, elimina ${list.length}`, true);
+  if (!ok) return;
+  let fatte = 0, errori = 0;
+  for (const it of list) {
+    S.busy = `Elimino ${fatte + errori + 1} di ${list.length}…`; softRender();
+    const r = R[it.id]; if (!r) { fatte++; continue; }
+    const foto = (r.foto || []).concat((r.orig && r.orig.foto) || []).filter((p, i, a) => p && a.findIndex(x => x.id === p.id) === i);
+    try {
+      await db.collection("ritiri").doc(it.id).delete();
+      delete R[it.id]; fatte++;
+      if (assets) for (const p of foto) { try { await assets.delete(p.id); } catch (e) {} try { if (p.th) await assets.delete(p.th); } catch (e) {} }
+    } catch (e) { errori++; }
+  }
+  S.busy = ""; S.aM = "";
+  toast(errori ? `Eliminate ${fatte} schede; ${errori} non eliminate: controlla la connessione e riprova.` : `Eliminate ${fatte} ${fatte === 1 ? "scheda" : "schede"} di ${nome}.`, !!errori);
+  render();
 }
 
 function viewDetail(){
@@ -1291,7 +1365,7 @@ async function makePdf(it){
   const dn = it.danni || {}, pc = it.pc || {}, es = it.es || {}, di = it.dich || {};
   const [{ jsPDF }, r37, rug, ms, md] = await Promise.all([
     caricaJsPdf(),
-    svgPng(R37, 400, 400).catch(() => null),
+    FB ? svgPng(R37, 400, 400).catch(() => null) : Promise.resolve(null),   // marchi del concessionario: solo versione per telefono
     FB ? imgData("icons/ruggeri-pdf.png").catch(() => null) : Promise.resolve(null),
     svgPng(motoSvg("s", dn.s, true), 800, 440).catch(() => null),
     svgPng(motoSvg("d", dn.d, true), 800, 440).catch(() => null)
@@ -1397,7 +1471,14 @@ async function inviaPdf(it, how, btn){
       try { await navigator.share({ files: [file], title: testo, text: testo }); return; }
       catch (e) { if (e && e.name === "AbortError") return; }
     }
-    salvaFile(file);
+    if (FB) salvaFile(file);
+    else {
+      // dentro claude.ai il file si salva con il permesso "downloads" (chi apre conferma il salvataggio)
+      const dl = await use("downloads");
+      if (!dl) { toast("Da qui il PDF non si può salvare: aprilo dall'app sul telefono.", true); return; }
+      try { await dl.save({ filename: file.name, data: file }); }
+      catch (e) { if (!(e && e.code === "declined")) toast("PDF non salvato: riprova.", true); return; }
+    }
     if (how === "wa") { window.open(`https://wa.me/?text=${encodeURIComponent(testo + ": te lo allego qui.")}`, "_blank", "noopener"); toast("PDF scaricato: allegalo al messaggio di WhatsApp che si è aperto."); }
     else toast("PDF salvato: lo trovi nei download del telefono.");
   } finally { if (btn) { btn.disabled = false; btn.textContent = lab; } }
@@ -1601,6 +1682,7 @@ document.addEventListener("click", e => {
     S.sel = b.dataset.id; go("detail");
   }
   else if (a === "swdel") doDelete(b.dataset.id);
+  else if (a === "delmese") deleteMese();
   else if (a === "swarch") doArchive(b.dataset.id);
   else if (a === "swrip") doRestore(b.dataset.id);
   else if (a === "arch") { const id = S.sel; doArchive(id).then(ok => { if (ok) go("list"); }); }
@@ -1741,6 +1823,9 @@ document.addEventListener("input", e => {
 });
 document.addEventListener("change", e => {
   const t = e.target;
+  // archivio: anno e mese
+  if (t.id === "aY") { S.aY = t.value; S.aM = ""; render(); const s = $("aM"); if (s && S.aY) s.focus(); return; }
+  if (t.id === "aM") { S.aM = t.value; render(); const s = $("aM"); if (s) s.focus(); return; }
   if (t.type === "file" && t.dataset.shot != null && t.files && t.files[0]) {
     const i = +t.dataset.shot, f = t.files[0];
     t.value = "";
