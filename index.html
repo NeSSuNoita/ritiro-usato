@@ -52,6 +52,7 @@ html.scuro body::before{opacity:.06}
 .lg .la{stroke:var(--acc)}.lg .lf{fill:var(--acc)}
 .bar .lg{width:40px;height:40px}
 .splash .lg{width:96px;height:96px}
+.splash .r37{display:block;width:110px;height:110px;background:currentColor;-webkit-mask:var(--sfondo) center/contain no-repeat;mask:var(--sfondo) center/contain no-repeat}
 .bar>div{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .bar h1{font-size:28px}
 .tt{display:grid;gap:4px}
@@ -302,7 +303,7 @@ dialog.ask .yes.red{background:#d32f2f;border-color:#d32f2f;color:#fff}
 <body>
 <div id="login" hidden>
   <form onsubmit="return false">
-    <svg class='lg' aria-hidden='true' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30.5' fill='none' stroke='currentColor' stroke-width='2'/><path class='la' d='M10.3 21.9A24 24 0 0 1 52.8 20M53.7 42.1A24 24 0 0 1 11.2 44' fill='none' stroke-width='3.2' stroke-linecap='round'/><path class='lf la' d='M55.9 17 48.7 21.2 55.1 23.9zM8.1 47 15.3 42.8 8.9 40.1z' stroke-width='1' stroke-linejoin='round'/><g transform="translate(32 32) scale(1.08) translate(-32 -33.75)"><g fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='22.5' cy='38' r='5.5'/><circle cx='41.5' cy='38' r='5.5'/><path d='M22.5 38l5.5-6.5h8l5.5 6.5M18.5 29.5H28c1.6-2.4 4-3.2 7.2-2.4l2.4 1.6M41.5 38l-4-13M35 24h5'/></g><rect x='28.5' y='32.5' width='7' height='4' rx='1' fill='currentColor'/></g></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" class="lg" role="img" aria-label="Marchio R 1937" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45.5" fill="none" stroke="currentColor" stroke-width="6"/><text x="56" y="79" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="76" fill="currentColor">R</text><text transform="translate(25 50) rotate(-90)" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="14" letter-spacing="1.5" fill="currentColor">1937</text></svg>
     <h1>Ritiro moto usato</h1>
     <img class="login-rug" src="icons/ruggeri.png" alt="Ruggeri Moto Rimini">
     <p class="login-txt">Entra con il tuo account Google. Lo fai una volta sola: poi l'app si apre direttamente.</p>
@@ -422,8 +423,8 @@ function motoSvg(side, dots, perPdf){
 }
 /* Marchio "R 1937" del foglio, ridisegnato per l'intestazione del PDF */
 const R37 = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45.5" fill="none" stroke="#151515" stroke-width="6"/><text x="56" y="79" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="76" fill="#151515">R</text><text transform="translate(25 50) rotate(-90)" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="14" letter-spacing="1.5" fill="#151515">1937</text></svg>`;
-// lo stesso marchio fa da sfondo in trasparenza dietro a tutta l'app
-document.documentElement.style.setProperty("--sfondo", `url("data:image/svg+xml,${encodeURIComponent(R37)}")`);
+// lo stesso marchio fa da sfondo in trasparenza dietro a tutta l'app (solo nella versione del concessionario, per telefono)
+if (window.FB_APP) document.documentElement.style.setProperty("--sfondo", `url("data:image/svg+xml,${encodeURIComponent(R37)}")`);
 const telNum = t => String(t || "").replace(/[^\d+]/g, "");
 const waNum = t => { let n = telNum(t).replace(/^\+/, "").replace(/^00/, ""); if (n.length === 10 && n[0] === "3") n = "39" + n; return n; };
 
@@ -576,7 +577,8 @@ function viewSplash(){
   else if (S.phase === "blocked") body = `<p>Il tuo accesso all'app è stato tolto da un responsabile.</p><p>Se pensi sia un errore, parlane con Stefano.</p>`;
   else if (S.phase === "local") body = `<p>Questa è la copia dell'app salvata sul computer: da qui non può leggere né salvare le schede.</p><p>L'app vera, collegata con tutta la squadra, è qui:</p><p><a href="${APP_URL}" target="_blank" rel="noopener" style="color:#eef0f2;font-weight:600">${APP_URL}</a></p>`;
   else body = `<p>Per usare l'app aprila dal link che ti è stato mandato ed entra con il tuo account, anche con "Continua con Google".</p><p>Se l'hai già fatto, ricarica la pagina.</p>`;
-  return `<div class="splash"><div>${LOGO}<h1>Ritiro moto usato</h1>${body}</div></div>`;
+  // all'apertura: il marchio R 1937 (versione per telefono), altrimenti il logo dell'app
+  return `<div class="splash"><div>${FB ? `<span class="r37" role="img" aria-label="Marchio R 1937"></span>` : LOGO}<h1>Ritiro moto usato</h1>${body}</div></div>`;
 }
 const allItems = () => Object.entries(R).map(([id, r]) => Object.assign({id}, r));
 const items = () => allItems().filter(i => !i.arch).sort((a,b) => String(b.t).localeCompare(String(a.t)));

@@ -1,7 +1,7 @@
 /* Ritiro moto usato – l'app si apre anche con poca rete (le schede arrivano da Firebase).
    VERSIONE cambia a ogni costruzione dell'app: così i telefoni scaricano l'aggiornamento.
    La cache "ritiro-foto" (foto già viste) non si tocca. */
-const VERSIONE = "ritiro-app-20261218-224951";
+const VERSIONE = "ritiro-app-20261218-225435";
 const BASE = ["./", "index.html", "app.css", "shim.js", "firebase-config.js", "manifest.webmanifest", "icons/logo-192.png", "icons/logo-512.png", "icons/ruggeri.png", "icons/ruggeri-pdf.png"];
 // "reload": i file si prendono da GitHub e non dalla memoria del browser
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSIONE).then(c => c.addAll(BASE.map(x => new Request(x, { cache: "reload" })))).then(() => self.skipWaiting())); });
