@@ -19,8 +19,8 @@
 <style>
 /* logo dell'app (disegno originale): moto al centro, due frecce in cerchio = permuta */
 :root{--logo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30.5' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3Cpath d='M10.3 21.9A24 24 0 0 1 52.8 20M53.7 42.1A24 24 0 0 1 11.2 44' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round'/%3E%3Cpath d='M55.9 17 48.7 21.2 55.1 23.9zM8.1 47 15.3 42.8 8.9 40.1z' fill='%23000' stroke='%23000' stroke-width='1' stroke-linejoin='round'/%3E%3Cg transform='translate(32 32) scale(1.08) translate(-32 -33.75)'%3E%3Cg fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='22.5' cy='38' r='5.5'/%3E%3Ccircle cx='41.5' cy='38' r='5.5'/%3E%3Cpath d='M22.5 38l5.5-6.5h8l5.5 6.5M18.5 29.5H28c1.6-2.4 4-3.2 7.2-2.4l2.4 1.6M41.5 38l-4-13M35 24h5'/%3E%3C/g%3E%3Crect x='28.5' y='32.5' width='7' height='4' rx='1' fill='%23000'/%3E%3C/g%3E%3C/svg%3E")}
-:root{color-scheme:light;--bg:#f1f2f3;--card:#ffffff;--ink:#141619;--mut:#5b646d;--line:#dcdfe3;--soft:#e9ecef;--acc:#c8371f;--warn:#a35b00;--ok:#2b5d84;--good:#2e7d32;--notebg:#fff4e5;--night:#15181b;--nightInk:#eef0f2}
-html.scuro{color-scheme:dark!important;--bg:#0f1113;--card:#1a1d20;--ink:#eceef0;--mut:#9aa3ac;--line:#2d3237;--soft:#24282c;--acc:#ff6d51;--warn:#f2a948;--ok:#86b8de;--good:#66bb6a;--notebg:#2b2114}
+:root{color-scheme:light;--gr:#1faa45;--gv:#f5c518;--gm:#ad96ec;--gmi:#24124a;--gtr:#17803a;--gtv:#9a7000;--gtm:#6b4fc4;--bg:#f1f2f3;--card:#ffffff;--ink:#141619;--mut:#5b646d;--line:#dcdfe3;--soft:#e9ecef;--acc:#c8371f;--warn:#a35b00;--ok:#2b5d84;--good:#2e7d32;--notebg:#fff4e5;--night:#15181b;--nightInk:#eef0f2}
+html.scuro{color-scheme:dark!important;--gtr:#5fd17f;--gtv:#f5c518;--gtm:#c4b3f7;--bg:#0f1113;--card:#1a1d20;--ink:#eceef0;--mut:#9aa3ac;--line:#2d3237;--soft:#24282c;--acc:#ff6d51;--warn:#f2a948;--ok:#86b8de;--good:#66bb6a;--notebg:#2b2114}
 html.chiaro{color-scheme:light!important}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans","Segoe UI",Arial,sans-serif;overflow-x:clip}
@@ -223,7 +223,25 @@ input.up{text-transform:uppercase}
 .mbtn button{min-height:40px;padding:6px 10px;font-size:14px}
 .grp{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px}
 .grp button{min-height:38px;padding:6px 12px;font-size:14px;border-radius:999px}
-.grp button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+/* colori dei gruppi: responsabile verde, venditore giallo, meccanico viola */
+.grp [data-g=r]{color:var(--gtr);border-color:color-mix(in srgb,var(--gr) 45%,var(--line))}
+.grp [data-g=v]{color:var(--gtv);border-color:color-mix(in srgb,var(--gv) 55%,var(--line))}
+.grp [data-g=m]{color:var(--gtm);border-color:color-mix(in srgb,var(--gm) 45%,var(--line))}
+.grp [data-g=r][aria-pressed=true]{background:var(--gr);border-color:var(--gr);color:#fff}
+.grp [data-g=v][aria-pressed=true]{background:var(--gv);border-color:var(--gv);color:#2a2100}
+.grp [data-g=m][aria-pressed=true]{background:var(--gm);border-color:var(--gm);color:var(--gmi)}
+.gt-r{color:var(--gtr);font-weight:600}.gt-v{color:var(--gtv);font-weight:600}.gt-m{color:var(--gtm);font-weight:600}
+.av.lv-r{background:var(--gr);color:#fff}.av.lv-v{background:var(--gv);color:#2a2100}.av.lv-m{background:var(--gm);color:var(--gmi)}.av.lv-0{background:#8a939c;color:#fff}
+.mecsel{display:flex;flex-wrap:wrap;gap:8px}
+.mecsel button{display:inline-flex;align-items:center;gap:8px;border-radius:999px;min-height:42px;padding:6px 14px 6px 8px;font-size:15px}
+.mecsel button:first-child{padding-left:14px}
+.mecsel button[aria-pressed=true]{background:var(--gm);border-color:var(--gm);color:var(--gmi);font-weight:600}
+.mecsel button[aria-pressed=true] .av{background:#fff;color:var(--gmi)}
+.mecb{display:inline-flex;align-items:center;gap:6px;color:var(--gtm)}.mecb b{color:var(--gtm)}
+/* tasto lavanda: assegnare la scheda a un meccanico */
+button.lav{background:var(--gm);border-color:var(--gm);color:var(--gmi);font-weight:600}
+.assegna{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+.dot.gd-r{background:var(--gr)}.dot.gd-v{background:var(--gv)}.dot.gd-m{background:var(--gm)}
 .invg{display:flex;flex-wrap:wrap;gap:8px 18px}
 .editbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 ol.steps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
@@ -390,7 +408,7 @@ const banda = p => (p == null || p === "" || isNaN(+p)) ? null : +p >= 85 ? {k:"
 // seconda pagina: dichiarazione del cliente (cedente)
 const DICH = [["km","Ha percorso realmente il chilometraggio riportato sulla strumentazione ({km}) e nessuna manomissione è stata effettuata della strumentazione stessa"],["inc","Ha subito gravi incidenti"],["fermo","È sottoposta a fermo amministrativo o è ipotecata"]];
 const DICH_FINE = "Inoltre sono a conoscenza che il veicolo sarà ricontrollato al momento del ritiro ed eventuali danni e anomalie non descritte su questa scheda verranno quantificate ed addebitate.";
-const emptyDraft = () => ({data:"",marca:"",modello:"",anno:"",km:"",targa:"",telaio:"",cliente:"",tel:"",email:"",docs:[],chk:{},dif:"",cop:null,danni:{s:[],d:[]},pc:{},es:{},prova:"",dich:{}});
+const emptyDraft = () => ({mec:"",data:"",marca:"",modello:"",anno:"",km:"",targa:"",telaio:"",cliente:"",tel:"",email:"",docs:[],chk:{},dif:"",cop:null,danni:{s:[],d:[]},pc:{},es:{},prova:"",dich:{}});
 const oggiISO = () => { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const dataIt = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
 
@@ -427,14 +445,36 @@ let loaded = {rit:false, cfg:false};
    - Meccanico: non crea ritiri, ma modifica quelli di tutti
    Nella versione per telefono i gruppi stanno nell'elenco degli autorizzati (li controllano anche le regole del database). */
 function ruoli(id){
-  if (!id) return {r:false, v:false, m:false};
-  if ((id === ME && OWNER) || id === CFG.proprietario) return {r:true, v:true, m:true, prop:true};
+  if (!id) return {r:false, v:false, m:false, p:false};
+  if ((id === ME && OWNER) || id === CFG.proprietario) return {r:true, v:true, m:true, p:true, prop:true};
   const f = FB && FB.ruoli ? FB.ruoli(id) : null;
-  return {r: CFG.capi.includes(id) || !!(f && f.r), v: f ? !!f.v : !CFG.noVend.includes(id), m: f ? !!f.m : CFG.mecc.includes(id)};
+  const p = !!CFG.principale && CFG.principale === id;   // responsabile principale (Stefano): resta sempre responsabile
+  return {r: p || CFG.capi.includes(id) || !!(f && f.r), v: f ? !!f.v : !CFG.noVend.includes(id), m: f ? !!f.m : CFG.mecc.includes(id), p};
 }
+// chi può dare o togliere "Responsabile" agli altri: solo il responsabile principale (e il proprietario dell'app)
+const isPrincipale = () => OWNER || ruoli(ME).p;
 const GRUPPI = [["r","Responsabile"],["v","Venditore"],["m","Meccanico"]];
 const gruppiTxt = id => { const g = ruoli(id); if (g.prop) return "Proprietario"; const t = GRUPPI.filter(([k]) => g[k]).map(x => x[1]); return t.length ? t.join(" · ") : "Solo consultazione"; };
 const isCapo = () => ruoli(ME).r;
+// i meccanici a cui si può assegnare un ritiro (chi è entrato almeno una volta, non bloccato; il proprietario no)
+function meccanici(){
+  const ids = (TEAM || []).slice();
+  Object.values(R).forEach(r => { [r.by, r.mec].forEach(x => { if (x && !ids.includes(x)) ids.push(x); }); });
+  if (ME && !ids.includes(ME)) ids.push(ME);
+  return ids.filter(id => id !== CFG.proprietario && !(id === ME && OWNER) && !CFG.bloccati.includes(id) && ruoli(id).m)
+    .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
+}
+// il meccanico che ha in carico la scheda: iniziale viola e nome
+const mecBadge = id => `<span class="mecb"><span class="av sm lv-m">${esc(initials(nameOf(id)))}</span>In carico a <b>${esc(nameOf(id))}</b></span>`;
+// colori dei gruppi: responsabile verde, venditore giallo, meccanico viola
+// l'iniziale prende il colore del livello più alto: responsabile, poi meccanico (modifica tutto), poi venditore
+const lvDa = g => g.r ? "lv-r" : g.m ? "lv-m" : g.v ? "lv-v" : "lv-0";
+const livello = id => lvDa(ruoli(id));
+const gruppiHtml = id => {
+  const g = ruoli(id); if (g.prop) return `<span class="gt-r">Proprietario</span>`;
+  const t = GRUPPI.filter(([k]) => g[k]).map(([k, l]) => `<span class="gt-${k}">${k === "r" && g.p ? "Responsabile principale" : l}</span>`);
+  return t.length ? t.join(" · ") : "Solo consultazione";
+};
 const isBlocked = () => !OWNER && CFG.bloccati.includes(ME);
 const nameOf = id => (id === ME ? (NAMES[id] || "Tu") : (NAMES[id] || "Qualcuno"));
 
@@ -542,7 +582,7 @@ const archived = () => allItems().filter(i => i.arch).sort((a,b) => String(b.arc
 // cerca ogni parola scritta, in qualsiasi ordine: cliente, marca, modello, targa, telefono, telaio, venditore
 const matchQ = (it, q) => {
   const words = nrm(q).split(/\s+/).filter(Boolean); if (!words.length) return true;
-  const hay = nrm([it.cliente, it.marca, it.modello, it.targa, it.tel, it.telaio, it.anno, nameOf(it.by)].join(" "));
+  const hay = nrm([it.cliente, it.marca, it.modello, it.targa, it.tel, it.telaio, it.anno, nameOf(it.by), it.mec ? nameOf(it.mec) : ""].join(" "));
   const hayFlat = hay.replace(/[^a-z0-9 ]/g, "");
   return words.every(w => hay.includes(w) || hayFlat.includes(w.replace(/[^a-z0-9]/g, "")));
 };
@@ -550,6 +590,7 @@ function filtered(){
   const q = S.q.trim().toLowerCase();
   return items().filter(it => {
     if (S.filter === "miei" && it.by !== ME) return false;
+    if (S.filter === "mecme" && it.mec !== ME) return false;
     if (STATI.includes(S.filter) && it.stato !== S.filter) return false;
     return matchQ(it, q);
   });
@@ -580,7 +621,8 @@ function listItems(mode){
       <span>
         <span class="row1"><h3>${name}</h3><span class="pill ${STC[it.stato] || "n"}">${esc(it.stato || "Da valutare")}</span></span>
         <span class="meta">${[immTxt(it.anno), kmTxt(it.km), it.targa, it.cliente].filter(Boolean).map(esc).join(" · ")}</span><br>
-        <span class="meta by"><span class="av sm">${esc(initials(nameOf(it.by)))}</span>Compilata da <b>${esc(nameOf(it.by))}</b> · ${esc(quando(it.t))} · ${(it.foto || []).length} foto</span>
+        <span class="meta by"><span class="av sm ${livello(it.by)}">${esc(initials(nameOf(it.by)))}</span>Compilata da <b>${esc(nameOf(it.by))}</b> · ${esc(quando(it.t))} · ${(it.foto || []).length} foto</span>
+        ${it.mec ? `<br><span class="meta">${mecBadge(it.mec)}</span>` : ""}
         ${arch ? `<br><span class="arch-meta">Archiviata${it.archDa ? ` da <b>${esc(nameOf(it.archDa))}</b>` : ""} · ${esc(quando(it.archAt))}</span>` : ""}
       </span>
     </button></div>`;
@@ -603,7 +645,7 @@ function readOnlyNote(){
 }
 function viewList(){
   const all = items(), c = k => all.filter(i => (i.stato || "Da valutare") === k).length;
-  const F = [["tutti","Tutti"],["miei","I miei"],["Da valutare","Da valutare"],["In valutazione","In valutazione"],["Ritirata","Ritirate"]];
+  const F = [["tutti","Tutti"],["miei","I miei"]].concat(ruoli(ME).m && !OWNER ? [["mecme","In carico a me"]] : [], [["Da valutare","Da valutare"],["In valutazione","In valutazione"],["Ritirata","Ritirate"]]);
   return `${readOnlyNote()}<div class="stats">
       <div class="stat hot"><b>${c("Da valutare")}</b><span>Da valutare</span></div>
       <div class="stat"><b>${c("In valutazione")}</b><span>In valutazione</span></div>
@@ -643,11 +685,12 @@ function viewDetail(){
   return `${back}
     ${it.arch ? `<p class="note">Questa scheda è in archivio${it.archDa ? `: l'ha archiviata ${esc(nameOf(it.archDa))}` : ""}, ${esc(quando(it.archAt))}.</p>` : ""}
     <div class="dhead"><span class="pill ${STC[st] || "n"}" style="justify-self:start">${esc(st)}</span><h2>${esc(it.marca)} ${esc(it.modello)}</h2></div>
-    <div class="author"><span class="av">${esc(initials(nameOf(it.by)))}</span><span><span class="small mut">Scheda compilata da</span><br><b>${esc(nameOf(it.by))}</b><br><span class="small mut">${esc(quando(it.t))}</span>${it.modDa ? `<br><span class="small mut">Ultima modifica: <b>${esc(nameOf(it.modDa))}</b> · ${esc(quando(it.modAt))}</span>` : ""}</span></div>
+    <div class="author"><span class="av ${livello(it.by)}">${esc(initials(nameOf(it.by)))}</span><span><span class="small mut">Scheda compilata da</span><br><b>${esc(nameOf(it.by))}</b><br><span class="small mut">${esc(quando(it.t))}</span>${it.modDa ? `<br><span class="small mut">Ultima modifica: <b>${esc(nameOf(it.modDa))}</b> · ${esc(quando(it.modAt))}</span>` : ""}</span></div>
     ${canEdit(it) ? `<div class="editbar"><button class="primary" data-act="edit">Modifica scheda</button><span class="small mut">${it.by === ME ? "È una tua scheda." : isCapo() ? "Come responsabile puoi modificarla." : "Come meccanico puoi modificarla."}</span></div>` : ""}
     <div class="card pdfcard"><h3>Modulo stato d'uso</h3>
       <p class="small mut">Il foglio compilato, due pagine con i loghi: da stampare e far firmare al cliente e al tecnico.</p>
       <div class="actions"><button class="primary" data-act="pdf" data-how="wa">Invia su WhatsApp</button><button data-act="pdf" data-how="save">Salva PDF</button></div>
+      ${assegnaHtml(it)}
     </div>
     ${figs.length ? `<div class="galw"><div class="gal" id="gal" tabindex="0" aria-label="Foto della moto">${figs.join("")}</div>
       <div class="galnav"><button data-act="gal" data-d="-1" aria-label="Foto precedente">‹</button><span class="small mut">${figs.length} foto</span><button data-act="gal" data-d="1" aria-label="Foto successiva">›</button></div></div>` : `<p class="mut">Nessuna foto.</p>`}
@@ -707,8 +750,12 @@ function viewNew(){
       <textarea id="d_${k}" aria-label="${lab}" placeholder="${ph}">${esc(d[k])}</textarea>
       <p class="partial" id="partial_${k}" aria-live="polite"></p>`;
   return `${readOnlyNote()}${ed ? `<button class="back" data-act="editcancel">‹ Annulla modifiche</button>` : ""}<div class="dhead"><h2>${ed ? "Modifica modulo" : "Modulo stato d'uso"}</h2></div>
-    ${ed ? `<div class="author"><span class="av">${esc(initials(nameOf(ed.by)))}</span><span><span class="small mut">Stai modificando la scheda di</span><br><b>${esc(nameOf(ed.by))}</b><br><span class="small mut">Modifica fatta da ${esc(me)} · ${esc(gruppiTxt(ME).toLowerCase())}</span></span></div>`
-      : `<div class="author"><span class="av">${esc(initials(me))}</span><span><span class="small mut">In compilazione da</span><br><b>${esc(me)}</b> <span class="mut">· ${esc(gruppiTxt(ME).toLowerCase())}</span></span></div>`}
+    ${ed ? `<div class="author"><span class="av ${livello(ed.by)}">${esc(initials(nameOf(ed.by)))}</span><span><span class="small mut">Stai modificando la scheda di</span><br><b>${esc(nameOf(ed.by))}</b><br><span class="small mut">Modifica fatta da ${esc(me)} · ${gruppiHtml(ME)}</span></span></div>`
+      : `<div class="author"><span class="av ${livello(ME)}">${esc(initials(me))}</span><span><span class="small mut">In compilazione da</span><br><b>${esc(me)}</b><br><span class="small">${gruppiHtml(ME)}</span></span></div>`}
+    ${ed && ed.orig ? `<div class="card ripr"><h3>Scheda originale</h3>
+      <p class="small mut">Se non ricordi com'era prima delle modifiche, puoi riportare il modulo com'era quando ${esc(nameOf(ed.by))} l'ha creato${ed.t ? ` (${esc(quando(ed.t))})` : ""}.</p>
+      <div class="actions"><button data-act="ripristina">Ripristina com'era all'inizio</button></div></div>` : ""}
+    ${mecCard(d)}
     <div class="card"><h3>Veicolo</h3>
       <label class="f fdata">Data di ritiro<input type="date" data-k="data" value="${esc(d.data || oggiISO())}"></label>
       <div class="grid">
@@ -745,6 +792,31 @@ function viewNew(){
     <div class="card"><h3>Documenti e accessori</h3><div class="chk">${DOCS.map((x,i) => `<button data-act="ddoc" data-i="${i}" aria-pressed="${d.docs.includes(i)}">${esc(x)}</button>`).join("")}</div></div>
     <div class="actions"><button class="primary" data-act="save" ${S.busy ? "disabled" : ""}>${S.busy ? esc(S.busy) : ed ? "Salva modifiche" : "Salva ritiro"}</button>${S.busy ? "" : ed ? `<button data-act="editcancel">Annulla</button>` : !draftEmpty() ? `<button data-act="reset">Ricomincia</button>` : ""}<span class="err" id="err" role="alert">${esc(S.err)}</span></div>
     <p class="small mut">${ed ? "Le modifiche valgono solo quando tocchi Salva modifiche. Se l'app si chiude per sbaglio, riapri la scheda e tocca Modifica: le ritrovi." : "Quello che scrivi si salva da solo sul telefono: se l'app si chiude per sbaglio, lo ritrovi qui."}</p>`;
+}
+// nel riquadro "Modulo stato d'uso" della scheda: a chi è affidato il lavoro, con il tasto lavanda per assegnarlo
+function assegnaHtml(it){
+  const puo = canEdit(it), aperto = S.assOpen === it.id;
+  const prendi = !it.mec && ruoli(ME).m && !OWNER && puo;
+  let scelta = "";
+  if (aperto) {
+    const list = meccanici();
+    scelta = list.length ? `<div class="mecsel" role="group" aria-label="Scegli il meccanico">${[""].concat(list).map(id => `<button data-act="assmec" data-u="${esc(id)}" aria-pressed="${(it.mec || "") === id}">${id ? `<span class="av sm lv-m">${esc(initials(nameOf(id)))}</span>${esc(nameOf(id))}` : "Nessuno"}</button>`).join("")}</div>`
+      : `<p class="small mut">${TEAM === null ? "Carico i meccanici…" : "Nella squadra non c'è ancora nessun meccanico: un responsabile può aggiungerlo da Account."}</p>`;
+  }
+  return `<div class="assegna">${it.mec ? mecBadge(it.mec) : `<span class="small mut">Nessun meccanico assegnato.</span>`}
+      ${puo ? `<button class="lav" data-act="assopen" aria-expanded="${aperto}">${aperto ? "Chiudi" : it.mec ? "Cambia meccanico" : "Assegna a un meccanico"}</button>` : ""}
+      ${prendi ? `<button data-act="takeme">Prendi in carico io</button>` : ""}</div>${scelta}`;
+}
+// in cima al modulo: a quale meccanico affidare il lavoro (facoltativo)
+function mecCard(d){
+  const list = meccanici();
+  if (d.mec && !list.includes(d.mec)) list.unshift(d.mec);   // già assegnato a qualcuno che ora non è più meccanico
+  const btn = (id, html) => `<button data-act="dmec" data-u="${esc(id)}" aria-pressed="${(d.mec || "") === id}">${html}</button>`;
+  return `<div class="card" id="meccard"><h3>Meccanico <span class="small mut" style="font-weight:400;text-transform:none;letter-spacing:0">(facoltativo)</span></h3>
+      <p class="small mut">Scegli il meccanico che prende in carico il lavoro: potrà modificare la scheda man mano che fa i lavori.</p>
+      ${list.length ? `<div class="mecsel" role="group" aria-label="Meccanico">${btn("", "Nessuno")}${list.map(id => btn(id, `<span class="av sm lv-m">${esc(initials(nameOf(id)))}</span>${esc(nameOf(id))}`)).join("")}</div>`
+        : TEAM === null ? `<p class="small mut">Carico i meccanici…</p>` : `<p class="small mut">Nella squadra non c'è ancora nessun meccanico: un responsabile può aggiungerlo da Account.</p>`}
+    </div>`;
 }
 // una riga dei controlli: nome, percentuale colorata con l'esito, cursore (a passi di 5), tasto per togliere
 function pcRow(k, l, v){
@@ -786,29 +858,38 @@ function viewAccount(){
       const self = id === ME, blocked = CFG.bloccati.includes(id), g = ruoli(id);
       const prop = (self && OWNER) || id === CFG.proprietario;
       let btn = "", grp = "";
-      if (self) btn = `<span class="small mut">Sei tu</span>`;
+      // "Responsabile" si può cambiare solo se: lo fa il principale (o il proprietario), non su se stessi, non sul principale
+      const rLock = self || !isPrincipale() || (g.p && !OWNER);
+      const tasti = () => `<div class="grp" role="group" aria-label="Gruppi di ${esc(nameOf(id))}">${GRUPPI.map(([k, l]) => {
+          const lock = k === "r" && rLock;
+          return `<button data-act="grp" data-g="${k}" data-u="${esc(id)}" aria-pressed="${!!g[k]}" ${lock ? `disabled title="${self ? "Non puoi toglierti da responsabile" : g.p ? "Il responsabile principale resta sempre responsabile" : "Solo il responsabile principale può cambiarlo"}"` : ""}>${k === "r" && g.p ? "Responsabile principale" : l}</button>`;
+        }).join("")}${OWNER && !self && !prop && g.r && !g.p ? `<button class="mkp" data-act="mkprinc" data-u="${esc(id)}">Rendi principale</button>` : ""}</div>`;
+      if (self && !prop) { btn = `<span class="small mut">Sei tu</span>`; grp = tasti(); }
+      else if (self) btn = `<span class="small mut">Sei tu</span>`;
       else if (prop) btn = `<span class="small mut">Proprietario</span>`;
       else if (blocked) btn = `<button data-act="unblock" data-u="${esc(id)}">Riattiva</button>`;
       else {
-        btn = `<button class="danger" data-act="block" data-u="${esc(id)}">${S.armed === "bl:" + id ? "Conferma" : "Togli accesso"}</button>`;
+        // un responsabile può essere bloccato solo dal principale (il principale da nessuno, tranne il proprietario)
+        const puoBloccare = !g.r || (isPrincipale() && (!g.p || OWNER));
+        btn = puoBloccare ? `<button class="danger" data-act="block" data-u="${esc(id)}">${S.armed === "bl:" + id ? "Conferma" : "Togli accesso"}</button>` : "";
         // gruppi: si possono scegliere più tasti insieme
-        grp = `<div class="grp" role="group" aria-label="Gruppi di ${esc(nameOf(id))}">${GRUPPI.map(([k, l]) => `<button data-act="grp" data-g="${k}" data-u="${esc(id)}" aria-pressed="${!!g[k]}">${l}</button>`).join("")}</div>`;
+        grp = tasti();
       }
-      const role = blocked && !prop ? "Accesso tolto" : gruppiTxt(id);
-      return `<div class="mrow"><span class="av">${esc(initials(nameOf(id)))}</span><span class="mi"><b>${esc(nameOf(id))}</b><span class="small mut">${role} · ${items().filter(i => i.by === id).length} ritiri</span></span><span class="mbtn">${btn}</span>${grp}</div>`;
+      const role = blocked && !prop ? "Accesso tolto" : gruppiHtml(id);
+      return `<div class="mrow"><span class="av ${blocked && !prop ? "lv-0" : livello(id)}">${esc(initials(nameOf(id)))}</span><span class="mi"><b>${esc(nameOf(id))}</b><span class="small mut">${role} · ${items().filter(i => i.by === id).length} ritiri</span></span><span class="mbtn">${btn}</span>${grp}</div>`;
     };
     team = `<div class="card"><h3>Squadra</h3>
         ${TEAM === null ? `<p class="mut small">Carico la squadra…</p>` : ""}
         <div class="team">${ids.map(row).join("")}</div>
-        <p class="small mut">Tocca i gruppi per accenderli o spegnerli: una persona può averne più di uno. "Togli accesso" blocca subito la persona nell'app, ma le sue schede restano. ${FB ? "Con «Riattiva» può rientrare." : OWNER ? "Per toglierle anche il link, rimuovila da Condividi." : "Per toglierle anche il link, chi gestisce l'app deve rimuoverla da Condividi."}</p>
+        <p class="small mut">Tocca i gruppi per accenderli o spegnerli: una persona può averne più di uno. Solo il responsabile principale può nominare o togliere gli altri responsabili; nessuno può togliersi da responsabile da solo. "Togli accesso" blocca subito la persona nell'app, ma le sue schede restano. ${FB ? "Con «Riattiva» può rientrare." : OWNER ? "Per toglierle anche il link, rimuovila da Condividi." : "Per toglierle anche il link, chi gestisce l'app deve rimuoverla da Condividi."}</p>
       </div>
       <div class="card"><h3>Cosa può fare ogni gruppo</h3>
         <div class="cl">
-          <div><span class="dot b"></span><span><b>Responsabile:</b> tutto. Crea i ritiri, modifica, archivia ed elimina quelli di tutti, cambia lo stato e gestisce la squadra.</span></div>
-          <div><span class="dot r"></span><span><b>Venditore:</b> crea i ritiri e modifica, archivia o elimina quelli fatti da lui.</span></div>
-          <div><span class="dot x"></span><span><b>Meccanico:</b> non crea ritiri, ma modifica quelli di tutti (anche dei responsabili).</span></div>
+          <div><span class="dot gd-r"></span><span><b class="gt-r">Responsabile:</b> tutto. Crea i ritiri, modifica, archivia ed elimina quelli di tutti, cambia lo stato e gestisce la squadra.</span></div>
+          <div><span class="dot gd-v"></span><span><b class="gt-v">Venditore:</b> crea i ritiri e modifica, archivia o elimina quelli fatti da lui.</span></div>
+          <div><span class="dot gd-m"></span><span><b class="gt-m">Meccanico:</b> non crea ritiri, ma modifica quelli di tutti (anche dei responsabili).</span></div>
         </div>
-        <p class="small mut">Chi ha più gruppi ha i poteri di tutti e due: per esempio venditore e meccanico crea i suoi ritiri e modifica quelli di tutti.</p>
+        <p class="small mut">Chi ha più gruppi ha i poteri di tutti e due: per esempio venditore e meccanico crea i suoi ritiri e modifica quelli di tutti. Il cerchio con l'iniziale prende il colore del gruppo più alto: responsabile, poi meccanico, poi venditore.</p>
       </div>
       ${FB ? fbInviteCard() : `<div class="card"><h3>Aggiungere un collaboratore</h3>
         <ol class="steps">
@@ -824,9 +905,9 @@ ${OWNER ? `
       </div>`}`;
   }
   return `<div class="card profile">
-      <span class="av">${esc(initials(me))}</span>
+      <span class="av ${livello(ME)}">${esc(initials(me))}</span>
       <h2 style="font-size:34px">${esc(me)}</h2>
-      <p class="mut">${OWNER ? "Proprietario dell'app" : gruppiTxt(ME)} · ${mine} ritiri registrati</p>
+      <p class="mut">${OWNER ? `<span class="gt-r">Proprietario dell'app</span>` : gruppiHtml(ME)} · ${mine} ritiri registrati</p>
     </div>${team}`;
 }
 
@@ -839,11 +920,17 @@ function fbInviteCard(){
       <div class="grid"><label class="f">Nome<input id="inv_n" autocomplete="off" maxlength="40"></label>
       <label class="f">Email Google<input id="inv_e" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"></label></div>
       <p class="small mut" style="margin:0">Gruppi (puoi sceglierne più di uno):</p>
-      <div class="invg">${[["inv_r","Responsabile",false],["inv_v","Venditore",true],["inv_m","Meccanico",false]].map(([i, l, on]) => `<label class="small" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="${i}" ${on ? "checked" : ""} ${ck}>${l}</label>`).join("")}</div>
+      <div class="invg">${[["inv_r","r","Responsabile",false],["inv_v","v","Venditore",true],["inv_m","m","Meccanico",false]].filter(([i]) => i !== "inv_r" || isPrincipale()).map(([i, k, l, on]) => `<label class="small gt-${k}" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="${i}" ${on ? "checked" : ""} ${ck.replace("var(--acc)", `var(--g${k})`)}>${l}</label>`).join("")}</div>
       <button class="primary" data-act="fbinv">Autorizza</button>
-      ${inv.length ? `<div><p class="small mut">Autorizzati, non ancora entrati:</p><div class="team">${inv.map(x => `<div class="mrow"><span class="av">${esc(initials(x.nome || x.email))}</span><span class="mi"><b>${esc(x.nome || x.email)}</b><span class="small mut">${esc(x.email)} · ${esc([x.admin ? "Responsabile" : "", x.venditore !== false ? "Venditore" : "", x.meccanico ? "Meccanico" : ""].filter(Boolean).join(" · ") || "Solo consultazione")}</span></span><span class="mbtn"><button data-act="fbdel" data-k="${esc(x.k)}">Togli</button></span></div>`).join("")}</div></div>` : ""}
+      ${inv.length ? `<div><p class="small mut">Autorizzati, non ancora entrati:</p><div class="team">${inv.map(invitoRow).join("")}</div></div>` : ""}
       <p class="small mut">Link dell'app da mandare: <b>${esc(FB.link)}</b></p>
     </div>`;
+}
+// una persona autorizzata che non è ancora entrata: iniziale e gruppi colorati come gli altri
+function invitoRow(x){
+  const g = {r: !!x.admin, v: x.venditore !== false, m: !!x.meccanico};
+  const gr = GRUPPI.filter(([k]) => g[k]).map(([k, l]) => `<span class="gt-${k}">${l}</span>`).join(" · ") || "Solo consultazione";
+  return `<div class="mrow"><span class="av ${lvDa(g)}">${esc(initials(x.nome || x.email))}</span><span class="mi"><b>${esc(x.nome || x.email)}</b><span class="small mut">${esc(x.email)} · ${gr}</span></span><span class="mbtn"><button data-act="fbdel" data-k="${esc(x.k)}">Togli</button></span></div>`;
 }
 
 function render(){
@@ -853,7 +940,7 @@ function render(){
   const body = S.view === "detail" ? viewDetail() : (S.view === "new" || S.view === "edit") ? viewNew() : S.view === "account" ? viewAccount() : S.view === "arch" ? viewArchive() : viewList();
   const tab = (S.view === "detail" || S.view === "edit") ? (S.from || "list") : S.view;
   const dark = isDark(), me = nameOf(ME);
-  app.innerHTML = `<header class="bar"><div><span class="brand">${LOGO}<span class="tt"><h1>Ritiro moto usato</h1>${FB ? `<span class="rug" role="img" aria-label="Ruggeri Moto Rimini"></span>` : ""}</span></span><span class="right"><button class="tbtn" data-act="theme" aria-pressed="${dark}" aria-label="Tema scuro">${icon(dark ? IC.sun : IC.moon)}${dark ? "Chiaro" : "Scuro"}</button><span class="who"><span class="av">${esc(initials(me))}</span><span class="nm">${esc(me)}</span></span></span></div></header>
+  app.innerHTML = `<header class="bar"><div><span class="brand">${LOGO}<span class="tt"><h1>Ritiro moto usato</h1>${FB ? `<span class="rug" role="img" aria-label="Ruggeri Moto Rimini"></span>` : ""}</span></span><span class="right"><button class="tbtn" data-act="theme" aria-pressed="${dark}" aria-label="Tema scuro">${icon(dark ? IC.sun : IC.moon)}${dark ? "Chiaro" : "Scuro"}</button><span class="who"><span class="av ${livello(ME)}">${esc(initials(me))}</span><span class="nm">${esc(me)}</span></span></span></div></header>
     <main>${body}</main>
     <nav class="tabs" aria-label="Sezioni"><div>
       <button data-act="tab" data-v="list" ${tab === "list" ? 'aria-current="page"' : ""}>${icon(IC.list)}Ritiri</button>
@@ -905,7 +992,7 @@ async function start(){
     const d = snap.docs.find(x => x.id === "squadra");
     const v = d ? d.data() : {};
     const arr = x => Array.isArray(x) ? x.slice() : [];
-    CFG = {capi: arr(v.capi), bloccati: arr(v.bloccati), mecc: arr(v.mecc), noVend: arr(v.noVend), proprietario: typeof v.proprietario === "string" ? v.proprietario : ""};
+    CFG = {capi: arr(v.capi), bloccati: arr(v.bloccati), mecc: arr(v.mecc), noVend: arr(v.noVend), proprietario: typeof v.proprietario === "string" ? v.proprietario : "", principale: typeof v.principale === "string" ? v.principale : ""};
     CFG.fresh = !(snap.metadata && snap.metadata.fromCache);
     loaded.cfg = true;
     loadNames(CFG.capi.concat(CFG.bloccati, CFG.proprietario ? [CFG.proprietario] : []));
@@ -914,7 +1001,7 @@ async function start(){
   db.collection("ritiri").onSnapshot(snap => {
     snap.docChanges().forEach(ch => { if (ch.type === "removed") delete R[ch.doc.id]; else R[ch.doc.id] = ch.doc.data(); });
     loaded.rit = true;
-    loadNames(Object.values(R).map(r => r.by));
+    loadNames(Object.values(R).flatMap(r => [r.by, r.mec, r.modDa]));
     ready();
   }, () => { loaded.rit = true; toast("Non riesco a leggere i ritiri: ricarica la pagina.", true); ready(); });
   use("dictation").then(d => {
@@ -943,16 +1030,17 @@ async function loadTeam(){
     await loadNames(TEAM);
   } catch (e) { TEAM = []; }
   if (S.view === "account") render();
+  else if (S.view === "new" || S.view === "edit") { const c = $("meccard"); if (c) c.outerHTML = mecCard(S.draft); }
 }
 async function saveCfg(change){
   if (S.busy) return;
-  const next = {capi: CFG.capi.slice(), bloccati: CFG.bloccati.slice(), mecc: CFG.mecc.slice(), noVend: CFG.noVend.slice()};
+  const next = {capi: CFG.capi.slice(), bloccati: CFG.bloccati.slice(), mecc: CFG.mecc.slice(), noVend: CFG.noVend.slice(), principale: CFG.principale || ""};
   change(next);
   const prop = OWNER ? ME : CFG.proprietario;
   if (prop) ["capi", "bloccati", "mecc", "noVend"].forEach(k => { next[k] = next[k].filter(x => x !== prop); });
   S.busy = "…"; S.armed = null;
   try {
-    await db.collection("config").doc("squadra").set({capi: [...new Set(next.capi)], bloccati: [...new Set(next.bloccati)], mecc: [...new Set(next.mecc)], noVend: [...new Set(next.noVend)], proprietario: prop || "", agg: new Date().toISOString(), da: ME});
+    await db.collection("config").doc("squadra").set({capi: [...new Set(next.capi)], bloccati: [...new Set(next.bloccati)], mecc: [...new Set(next.mecc)], noVend: [...new Set(next.noVend)], principale: next.principale || "", proprietario: prop || "", agg: new Date().toISOString(), da: ME});
     toast("Squadra aggiornata.");
   } catch (e) { toast("Non salvato: controlla di avere il permesso di modifica.", true); }
   S.busy = ""; if (S.view === "account") render();
@@ -988,11 +1076,27 @@ function clearDraft(){
 }
 
 /* Modifica di una scheda già salvata: si compila lo stesso modulo, partendo dai dati della scheda */
+// i campi del modulo che si conservano com'erano alla creazione (il meccanico assegnato no: resta quello attuale)
+const ORIG_K = ["marca","modello","anno","km","targa","telaio","cliente","tel","email","docs","chk","dif","foto","cop","data","danni","pc","es","prova","dich","mod"];
+// tasto "Ripristina": il modulo torna com'era quando è stato creato (vale solo dopo "Salva modifiche")
+function ripristina(){
+  const r = S.editId ? R[S.editId] : null, o = r && r.orig; if (!o) return;
+  ask("Vuoi tornare alla scheda originale?", `Il modulo torna com'era quando ${nameOf(r.by)} l'ha creato. Le modifiche fatte dopo spariscono quando tocchi Salva modifiche; se cambi idea, tocca Annulla.`, "Sì, ripristina", false).then(ok => {
+    if (!ok) return;
+    const ids = new Set((o.foto || []).map(f => f.id));
+    photos.forEach(p => { if (!p) return; if (!p.old) dropPhoto(p); else if (!ids.has(p.id)) S.editDrop = (S.editDrop || []).concat({id: p.id, th: p.th || ""}); });
+    const mec = S.draft.mec;
+    S.draft = draftFrom(Object.assign({t: r.t}, o)); S.draft.mec = mec;
+    photos = photosFrom(o);
+    saveDraft(); render(); window.scrollTo(0, 0);
+    toast("Scheda riportata com'era all'inizio: tocca Salva modifiche per confermare.");
+  });
+}
 function draftFrom(r){
   const d = emptyDraft();
   ["marca","modello","anno","km","targa","telaio","cliente","tel","email","dif","prova"].forEach(k => { d[k] = r[k] == null ? "" : String(r[k]); });
   d.data = /^\d{4}-\d{2}-\d{2}$/.test(r.data || "") ? r.data : String(r.t || "").slice(0, 10);
-  d.docs = (r.docs || []).slice(); d.chk = Object.assign({}, r.chk);
+  d.docs = (r.docs || []).slice(); d.chk = Object.assign({}, r.chk); d.mec = r.mec || "";
   const dn = r.danni || {};
   d.danni = {s: (dn.s || []).map(p => p.slice()), d: (dn.d || []).map(p => p.slice())};
   d.pc = Object.assign({}, r.pc); d.es = Object.assign({}, r.es); d.dich = Object.assign({}, r.dich);
@@ -1118,6 +1222,8 @@ async function save(){
       targa: d.targa.trim().toUpperCase().slice(0,15), telaio: d.telaio.trim().toUpperCase().slice(0,30),
       cliente: d.cliente.trim().slice(0,80), tel: d.tel.trim().slice(0,30), email: d.email.trim().slice(0,100),
       docs: d.docs.slice().sort((a,b) => a-b), chk: Object.assign({}, d.chk), dif: d.dif.slice(0,4000), foto,
+      // meccanico che ha in carico il lavoro (facoltativo)
+      mec: typeof d.mec === "string" ? d.mec.slice(0, 80) : "",
       // Modulo stato d'uso
       mod: 1, data: /^\d{4}-\d{2}-\d{2}$/.test(d.data) ? d.data : oggiISO(),
       danni: {s: (d.danni.s || []).slice(0, 30), d: (d.danni.d || []).slice(0, 30)},
@@ -1129,10 +1235,14 @@ async function save(){
     if (editId) {
       // modifica: si cambiano solo i campi del modulo; chi l'ha compilata, la data di creazione e lo stato restano
       Object.assign(doc, {cop: cf ? cf.id : "", modAt: new Date().toISOString(), modDa: ME});
+      // alla prima modifica si conserva la scheda com'era quando è stata creata (per il tasto "Ripristina")
+      if (!orig.orig) doc.orig = Object.fromEntries(ORIG_K.filter(k => orig[k] !== undefined).map(k => [k, JSON.parse(JSON.stringify(orig[k]))]));
       await db.collection("ritiri").doc(id).update(doc);
       R[id] = Object.assign({}, R[id], doc);
       // le foto tolte durante la modifica si cancellano solo adesso che la scheda è salvata
-      const tiene = new Set(foto.flatMap(x => [x.id, x.th]));
+      // (quelle della scheda originale restano, servono al ripristino)
+      const origFoto = ((doc.orig || orig.orig || {}).foto) || [];
+      const tiene = new Set(foto.concat(origFoto).flatMap(x => [x.id, x.th]));
       if (assets) (S.editDrop || []).forEach(p => { [p.id, p.th].forEach(f => { if (f && !tiene.has(f)) Promise.resolve().then(() => assets.delete(f)).catch(() => {}); }); });
       S.busy = "";
       leaveEdit(false);
@@ -1234,6 +1344,7 @@ async function makePdf(it){
   righe(it.prova, 15, yEs + 7, 180, 2, 7);
   T("bold", 10); doc.text("FIRMA CLIENTE", 15, 280); linea(45, 281, 100);
   doc.text("FIRMA TECNICO", 110, 280); linea(141, 281, 195);
+  if (it.mec) { T("normal", 8, grigio); doc.text(pdfTxt(nameOf(it.mec)), 168, 284.5, { align: "center" }); }   // il meccanico che ha in carico il lavoro
   piede(1);
 
   /* pagina 2: dichiarazione del cedente, la firma il cliente */
@@ -1418,7 +1529,8 @@ async function doDelete(id){
   const ok = await ask("Sei sicuro di voler eliminare?", `La scheda ${nomeMoto(r)} verrà cancellata per sempre, con le sue foto. Non si potrà recuperare.`, "Sì, elimina", true);
   closeSw();
   if (!ok) return false;
-  const foto = (r.foto || []).slice(); S.busy = "…";
+  // anche le foto della scheda originale (conservata per il ripristino), senza doppioni
+  const foto = (r.foto || []).concat((r.orig && r.orig.foto) || []).filter((p, i, a) => p && a.findIndex(x => x.id === p.id) === i); S.busy = "…";
   try {
     await db.collection("ritiri").doc(id).delete();
     delete R[id];
@@ -1454,7 +1566,7 @@ function go(view){
   if (S.editId && view !== "edit") { if (D && listening) D.stop().catch(() => {}); leaveEdit(true); }
   if (view === "list" || view === "arch") S.from = view;
   S.view = view; S.armed = null; S.swOpen = null; render(); window.scrollTo(0,0);
-  if (view === "account" && isCapo() && TEAM === null) loadTeam();
+  if (TEAM === null && ((view === "account" && isCapo()) || view === "new" || view === "edit")) loadTeam();
 }
 
 // disegno della moto: un tocco mette un punto rosso, un tocco sul punto lo toglie
@@ -1535,10 +1647,40 @@ document.addEventListener("click", e => {
   else if (a === "pdf") { const id = b.dataset.id || S.sel; if (R[id]) inviaPdf(Object.assign({id}, R[id]), b.dataset.how, b); }
   else if (a === "save") save();
   else if (a === "edit") startEdit(S.sel);
+  else if (a === "ripristina") ripristina();
+  else if (a === "dmec") {
+    // meccanico scelto nel modulo (uno solo, oppure nessuno)
+    S.draft.mec = b.dataset.u || "";
+    b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", (x.dataset.u || "") === S.draft.mec));
+    saveDraft();
+  }
+  else if (a === "assopen") {
+    S.assOpen = S.assOpen === S.sel ? null : S.sel; render();
+    if (S.assOpen && TEAM === null) loadTeam().then(() => { if (S.view === "detail") render(); });
+  }
+  else if (a === "takeme" || a === "assmec") {
+    // assegna la scheda a un meccanico (o un meccanico la prende in carico lui)
+    const id = S.sel, r = R[id], mec = a === "takeme" ? ME : (b.dataset.u || "");
+    if (!r || S.busy || !canEdit(Object.assign({id}, r))) return;
+    if (a === "takeme" && (r.mec || !ruoli(ME).m)) return;
+    if ((r.mec || "") === mec) { S.assOpen = null; render(); return; }
+    S.busy = "…";
+    const ch = {mec, modAt: new Date().toISOString(), modDa: ME};
+    db.collection("ritiri").doc(id).update(ch).then(() => {
+      if (R[id]) R[id] = Object.assign({}, R[id], ch);
+      toast(a === "takeme" ? "Hai preso in carico la scheda." : mec ? `Scheda assegnata a ${nameOf(mec)}.` : "Nessun meccanico assegnato.");
+    }).catch(() => toast("Non salvato: controlla la connessione.", true)).finally(() => { S.busy = ""; S.assOpen = null; if (S.view === "detail") render(); });
+  }
   else if (a === "editcancel") { if (S.editId && R[S.editId]) cancelEdit(); else { leaveEdit(false); go(S.from || "list"); } }
   else if (a === "capo") { const id = b.dataset.u, on = b.dataset.on === "1"; saveCfg(n => { n.capi = n.capi.filter(x => x !== id); if (on) n.capi.push(id); }); }
+  else if (a === "mkprinc") {
+    // solo il proprietario: sceglie il responsabile principale (uno solo)
+    const id = b.dataset.u; if (!OWNER || !id) return;
+    saveCfg(n => { n.principale = id; if (!n.capi.includes(id)) n.capi.push(id); });
+  }
   else if (a === "block") {
-    const id = b.dataset.u, key = "bl:" + id;
+    const id = b.dataset.u, key = "bl:" + id, gb = ruoli(id);
+    if (gb.r && (!isPrincipale() || (gb.p && !OWNER))) return;
     if (S.armed !== key) { S.armed = key; render(); setTimeout(() => { if (S.armed === key) { S.armed = null; if (S.view === "account") render(); } }, 4000); return; }
     saveCfg(n => { n.capi = n.capi.filter(x => x !== id); if (!n.bloccati.includes(id)) n.bloccati.push(id); });
   }
@@ -1546,8 +1688,12 @@ document.addEventListener("click", e => {
   else if (a === "grp") {
     // accende o spegne un gruppo di una persona (responsabile, venditore, meccanico)
     const id = b.dataset.u, g = b.dataset.g, on = b.getAttribute("aria-pressed") !== "true";
-    if (!isCapo() || !id || id === ME || S.busy) return;
-    if (g === "r") saveCfg(n => { n.capi = n.capi.filter(x => x !== id); if (on) n.capi.push(id); });
+    if (!isCapo() || !id || S.busy) return;
+    if (g === "r") {
+      // responsabile: solo il principale lo cambia, mai su se stesso né sul principale
+      if (!isPrincipale() || id === ME || (ruoli(id).p && !OWNER)) return;
+      saveCfg(n => { n.capi = n.capi.filter(x => x !== id); if (on) n.capi.push(id); });
+    }
     else if (FB && FB.setRuolo) {
       S.busy = "…";
       FB.setRuolo(id, g === "v" ? "venditore" : "meccanico", on)
@@ -1559,7 +1705,7 @@ document.addEventListener("click", e => {
   }
   else if (a === "fbinv" && FB) {
     const n = $("inv_n").value.trim().slice(0, 40), em = $("inv_e").value.trim().toLowerCase();
-    const c = {admin: $("inv_r").checked, venditore: $("inv_v").checked, meccanico: $("inv_m").checked};
+    const c = {admin: !!($("inv_r") && $("inv_r").checked && isPrincipale()), venditore: $("inv_v").checked, meccanico: $("inv_m").checked};
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { toast("Scrivi un'email valida, quella dell'account Google della persona.", true); return; }
     FB.invita(n, em, c).then(() => { toast(`${n || em} può entrare: mandale il link dell'app.`); render(); }, () => toast("Non salvato: riprova.", true));
   }
