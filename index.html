@@ -256,6 +256,10 @@ button.lav{background:var(--gm);border-color:var(--gm);color:var(--gmi);font-wei
 .amese select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 .amese select:disabled{color:var(--mut)}
 .adel{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+/* titolo di ogni mese nell'archivio: fa da stacco tra un mese e l'altro */
+.mhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:18px 0 0;padding:6px 2px 6px;border-bottom:2px solid var(--ink);font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:22px;font-weight:700;text-transform:uppercase;letter-spacing:.03em}
+.mhead:first-child{margin-top:4px}
+.mhead small{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;font-weight:500;text-transform:none;letter-spacing:0;color:var(--mut)}
 .dot.gd-r{background:var(--gr)}.dot.gd-v{background:var(--gv)}.dot.gd-m{background:var(--gm)}
 .invg{display:flex;flex-wrap:wrap;gap:8px 18px}
 .editbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -621,7 +625,10 @@ const coverSlot = () => { const c = S.draft.cop; if (c != null && photos[c]) ret
 function listItems(mode){
   const arch = mode === "arch";
   const all = arch ? archived() : items();
-  const rows = arch ? archRows() : filtered();
+  // in archivio: dal mese più recente al più vecchio, con un titolo per ogni mese
+  const rows = arch ? archRows().sort((a, b) => meseDi(b).localeCompare(meseDi(a)) || String(b.data || b.t).localeCompare(String(a.data || a.t))) : filtered();
+  const perMese = {}; if (arch) rows.forEach(it => { const m = meseDi(it); perMese[m] = (perMese[m] || 0) + 1; });
+  let ultimo = null;
   if (!all.length) return arch ? `<p class="empty">L'archivio è vuoto. Per archiviare una scheda, trascinala verso sinistra nell'elenco dei ritiri.</p>` : `<p class="empty">Ancora nessun ritiro. Tocca <b>Nuovo ritiro</b> per registrare la prima moto.</p>`;
   if (!rows.length) return `<p class="empty">Nessuna scheda trovata.</p>`;
   let anyL = false, anyR = false;
@@ -631,7 +638,12 @@ function listItems(mode){
     const o = S.swOpen && S.swOpen.id === it.id ? S.swOpen.side : "";
     const name = `${esc(it.marca)} ${esc(it.modello)}`;
     const hide = on => on ? "" : 'tabindex="-1" aria-hidden="true"';
-    return `<div class="sw${o === "l" ? " open-l" : o === "r" ? " open-r" : ""}" data-id="${esc(it.id)}">
+    let titolo = "";
+    if (arch && meseDi(it) !== ultimo) {
+      ultimo = meseDi(it); const k = perMese[ultimo];
+      titolo = `<h3 class="mhead"><span>${ultimo ? `${MESI[+ultimo.slice(5, 7) - 1]} ${ultimo.slice(0, 4)}` : "Senza data"}</span><small>${k} ${k === 1 ? "scheda" : "schede"}</small></h3>`;
+    }
+    return `${titolo}<div class="sw${o === "l" ? " open-l" : o === "r" ? " open-r" : ""}" data-id="${esc(it.id)}">
     ${left ? `<button class="trash" data-act="swdel" data-id="${esc(it.id)}" ${hide(o === "l")} aria-label="Elimina la scheda ${name}">${icon(IC.trash)}<span>Elimina</span></button>` : ""}
     ${right ? `<button class="swr${arch ? " rip" : ""}" data-act="${arch ? "swrip" : "swarch"}" data-id="${esc(it.id)}" ${hide(o === "r")} aria-label="${arch ? "Ripristina" : "Archivia"} la scheda ${name}">${icon(arch ? IC.restore : IC.archive)}<span>${arch ? "Ripristina" : "Archivia"}</span></button>` : ""}
     <button class="item st-${STC[it.stato] || "n"}" data-act="open" data-id="${esc(it.id)}">
