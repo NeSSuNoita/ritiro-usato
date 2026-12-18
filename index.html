@@ -54,6 +54,9 @@ html.scuro body::before{opacity:.06}
 .splash .lg{width:96px;height:96px}
 .bar>div{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .bar h1{font-size:28px}
+.tt{display:grid;gap:4px}
+.rug{display:block;height:20px;aspect-ratio:1398/371;background:currentColor;-webkit-mask:url(icons/ruggeri.png) left center/contain no-repeat;mask:url(icons/ruggeri.png) left center/contain no-repeat}
+@media(max-width:420px){.rug{height:17px}}
 @media(max-width:420px){.bar h1{font-size:24px;white-space:nowrap}.bar .tbtn{font-size:0;gap:0;padding:6px 10px}.bar .tbtn svg{width:20px;height:20px}}
 .right{display:flex;align-items:center;gap:10px}
 .tbtn{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid #3a4046;color:#eef0f2;min-height:40px;padding:6px 12px;font-size:14px}
@@ -144,6 +147,33 @@ a.btnl.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
 .sug li .mut{font-size:13px}
 .crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .crow:first-child{border-top:0}
+/* Modulo stato d'uso */
+input.up{text-transform:uppercase}
+.fdata{max-width:220px}
+.moto2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.moto2{grid-template-columns:1fr}}
+.mfig{margin:0;display:grid;gap:4px;text-align:center;font-size:13px;color:var(--mut)}
+.mpad{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:4px}
+.mpad[data-side]{cursor:crosshair;touch-action:manipulation}
+.mpad svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px}
+.pcrow{display:grid;gap:2px;padding:10px 0;border-top:1px solid var(--line)}
+.pcrow:first-child{border-top:0}
+.pctop{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pcv{font:600 13px/1.2 "IBM Plex Mono",ui-monospace,monospace;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--mut);white-space:nowrap}
+.pcv.vb,.pcv.es-c{background:#1faa45;color:#fff}.pcv.vd{background:#9ccc65;color:#16260b}.pcv.gi,.pcv.es-p{background:#f5c518;color:#2a2100}.pcv.ro,.pcv.es-d{background:#e53935;color:#fff}
+.crow>.pcv{justify-self:start;width:max-content}
+.pcl{display:flex;align-items:center;gap:10px}
+.pcr{flex:1;min-width:0;height:34px;margin:0;accent-color:var(--ok)}
+.pcr.vb{accent-color:#1faa45}.pcr.vd{accent-color:#7cb342}.pcr.gi{accent-color:#e0b000}.pcr.ro{accent-color:#e53935}.pcr.unset{accent-color:#9aa3ac;opacity:.6}
+.pcx{min-height:36px;padding:4px 12px;font-size:14px}
+.seg.es [data-v=c][aria-pressed=true]{background:#1faa45;border-color:#1faa45;color:#fff}
+.seg.es [data-v=p][aria-pressed=true]{background:#f5c518;border-color:#f5c518;color:#2a2100}
+.seg.es [data-v=d][aria-pressed=true]{background:#e53935;border-color:#e53935;color:#fff}
+.seg.yn button{min-width:58px}
+.seg.yn [aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
+.yn-si,.yn-no{font-weight:700}
+.pdfcard{border-color:var(--ok)}
 .chk{display:flex;flex-wrap:wrap;gap:8px}
 .chk button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .mic{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -249,6 +279,7 @@ dialog.ask .yes.red{background:#d32f2f;border-color:#d32f2f;color:#fff}
   <form onsubmit="return false">
     <svg class='lg' aria-hidden='true' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30.5' fill='none' stroke='currentColor' stroke-width='2'/><path class='la' d='M10.3 21.9A24 24 0 0 1 52.8 20M53.7 42.1A24 24 0 0 1 11.2 44' fill='none' stroke-width='3.2' stroke-linecap='round'/><path class='lf la' d='M55.9 17 48.7 21.2 55.1 23.9zM8.1 47 15.3 42.8 8.9 40.1z' stroke-width='1' stroke-linejoin='round'/><g transform="translate(32 32) scale(1.08) translate(-32 -33.75)"><g fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='22.5' cy='38' r='5.5'/><circle cx='41.5' cy='38' r='5.5'/><path d='M22.5 38l5.5-6.5h8l5.5 6.5M18.5 29.5H28c1.6-2.4 4-3.2 7.2-2.4l2.4 1.6M41.5 38l-4-13M35 24h5'/></g><rect x='28.5' y='32.5' width='7' height='4' rx='1' fill='currentColor'/></g></svg>
     <h1>Ritiro moto usato</h1>
+    <img class="login-rug" src="icons/ruggeri.png" alt="Ruggeri Moto Rimini">
     <p class="login-txt">Entra con il tuo account Google. Lo fai una volta sola: poi l'app si apre direttamente.</p>
     <button type="button" id="loginGoogle">Accedi con Google</button>
     <p id="loginMsg" aria-live="polite"></p>
@@ -335,9 +366,33 @@ function suggest(kind, d){
 
 const STATI = ["Da valutare","In valutazione","Ritirata"];
 const STC = {"Da valutare":"n", "In valutazione":"v", "Ritirata":"r"};
-const FIELDS = [["marca","Marca"],["modello","Modello"],["anno","Anno di immatricolazione","numeric"],["km","Chilometri","numeric"],["targa","Targa"],["telaio","Numero di telaio"]];
+// campi del Modulo stato d'uso (come il foglio del concessionario); targa e telaio sempre in maiuscolo
+const FIELDS = [["marca","Marca"],["modello","Modello"],["targa","Targa","","up"],["telaio","Numero di telaio","","up"],["anno","Immatricolazione"],["km","Km (o ore)"]];
 const CFIELDS = [["cliente","Nome e cognome","text","name"],["tel","Cellulare o telefono","tel","tel"],["email","Email (facoltativa)","email","email"]];
-const emptyDraft = () => ({marca:"",modello:"",anno:"",km:"",targa:"",telaio:"",cliente:"",tel:"",email:"",docs:[],chk:{},dif:"",cop:null});
+// controlli con la percentuale (richiesta di Stefano) e fasce di colore
+const PC = [["pa","Pneumatico anteriore"],["pp","Pneumatico posteriore"],["fa","Pastiglie freni anteriori"],["da","Dischi freno anteriori"],["fp","Pastiglie freni posteriori"],["dp","Disco freno posteriore"],["sa","Sospensioni anteriori"],["sp","Sospensioni posteriori"],["tr","Trasmissione posteriore"]];
+const CK = [["ol","Controllo livello olio/liquidi"],["pe","Controllo assenza perdite"]];
+const ESITI = [["c","Conforme"],["p","Parziale"],["d","Difforme"]];
+const ESN = {c:"Conforme", p:"Parziale", d:"Difforme"};
+// 85-100 verde brillante, 60-84 verdino, 40-59 giallo, 0-39 rosso
+const BANDE = [["vb","85-100",[31,170,69]],["vd","60-84",[156,204,101]],["gi","40-59",[245,197,24]],["ro","0-39",[229,57,53]]];
+const banda = p => (p == null || p === "" || isNaN(+p)) ? null : +p >= 85 ? {k:"vb", e:"c"} : +p >= 60 ? {k:"vd", e:"c"} : +p >= 40 ? {k:"gi", e:"p"} : {k:"ro", e:"d"};
+// seconda pagina: dichiarazione del cliente (cedente)
+const DICH = [["km","Ha percorso realmente il chilometraggio riportato sulla strumentazione ({km}) e nessuna manomissione è stata effettuata della strumentazione stessa"],["inc","Ha subito gravi incidenti"],["fermo","È sottoposta a fermo amministrativo o è ipotecata"]];
+const DICH_FINE = "Inoltre sono a conoscenza che il veicolo sarà ricontrollato al momento del ritiro ed eventuali danni e anomalie non descritte su questa scheda verranno quantificate ed addebitate.";
+const emptyDraft = () => ({data:"",marca:"",modello:"",anno:"",km:"",targa:"",telaio:"",cliente:"",tel:"",email:"",docs:[],chk:{},dif:"",cop:null,danni:{s:[],d:[]},pc:{},es:{},prova:"",dich:{}});
+const oggiISO = () => { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const dataIt = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
+
+/* Disegno della moto (originale, semplice) per segnare i danni: guarda a destra = lato sinistro */
+const MOTO_P = `<circle cx="45" cy="80" r="23"/><circle cx="45" cy="80" r="15"/><circle cx="45" cy="80" r="3"/><circle cx="157" cy="80" r="23"/><circle cx="157" cy="80" r="15"/><circle cx="157" cy="80" r="3"/><path d="M157 80 139 33M139 33l-8-8M126 24l18-3M142 40q9-2 11 6-6 4-13 1zM135 64q22-18 43-4M96 46q6-16 30-14l10 6-4 10q-18 4-36-2zM58 47q16-8 38-1v4q-20 2-40 1zM30 42l28 5-2 5-22 2q-6-6-4-12zM28 58q14-12 30-4M90 58h32l6 20-26 6-14-12zM132 48l-10 10M96 52l-6 6M45 80l51-8M66 52l10 20M98 80q-20 6-42-8l4-6q18 10 40 8"/>`;
+function motoSvg(side, dots, perPdf){
+  const flip = side === "d" ? ` transform="translate(200 0) scale(-1 1)"` : "";
+  const pts = (dots || []).map(([x, y]) => `<circle class="dd" cx="${(x * 2).toFixed(1)}" cy="${(y * 1.1).toFixed(1)}" r="5" fill="#e03a1e" stroke="#fff" stroke-width="1.5"/>`).join("");
+  return `<svg ${perPdf ? `xmlns="http://www.w3.org/2000/svg" width="800" height="440" color="#222"` : `class="moto" aria-hidden="true"`} viewBox="0 0 200 110"><g${flip} fill="none" stroke="currentColor" stroke-width="${perPdf ? 1.6 : 2}" stroke-linecap="round" stroke-linejoin="round">${MOTO_P}</g>${pts}</svg>`;
+}
+/* Marchio "R 1937" del foglio, ridisegnato per l'intestazione del PDF */
+const R37 = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45.5" fill="none" stroke="#151515" stroke-width="6"/><text x="56" y="79" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="76" fill="#151515">R</text><text transform="translate(25 50) rotate(-90)" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="14" letter-spacing="1.5" fill="#151515">1937</text></svg>`;
 const telNum = t => String(t || "").replace(/[^\d+]/g, "");
 const waNum = t => { let n = telNum(t).replace(/^\+/, "").replace(/^00/, ""); if (n.length === 10 && n[0] === "3") n = "39" + n; return n; };
 
@@ -561,6 +616,10 @@ function viewDetail(){
     ${it.arch ? `<p class="note">Questa scheda è in archivio${it.archDa ? `: l'ha archiviata ${esc(nameOf(it.archDa))}` : ""}, ${esc(quando(it.archAt))}.</p>` : ""}
     <div class="dhead"><span class="pill ${STC[st] || "n"}" style="justify-self:start">${esc(st)}</span><h2>${esc(it.marca)} ${esc(it.modello)}</h2></div>
     <div class="author"><span class="av">${esc(initials(nameOf(it.by)))}</span><span><span class="small mut">Scheda compilata da</span><br><b>${esc(nameOf(it.by))}</b><br><span class="small mut">${esc(quando(it.t))}</span></span></div>
+    <div class="card pdfcard"><h3>Modulo stato d'uso</h3>
+      <p class="small mut">Il foglio compilato, due pagine con i loghi: da stampare e far firmare al cliente e al tecnico.</p>
+      <div class="actions"><button class="primary" data-act="pdf" data-how="wa">Invia su WhatsApp</button><button data-act="pdf" data-how="save">Salva PDF</button></div>
+    </div>
     ${figs.length ? `<div class="galw"><div class="gal" id="gal" tabindex="0" aria-label="Foto della moto">${figs.join("")}</div>
       <div class="galnav"><button data-act="gal" data-d="-1" aria-label="Foto precedente">‹</button><span class="small mut">${figs.length} foto</span><button data-act="gal" data-d="1" aria-label="Foto successiva">›</button></div></div>` : `<p class="mut">Nessuna foto.</p>`}
     <div class="card"><h3>Cliente</h3>
@@ -574,17 +633,18 @@ function viewDetail(){
         ${/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(it.email || "") ? `<a class="btnl" href="mailto:${esc(it.email)}">Email</a>` : ""}
       </div>` : ""}
     </div>
-    <div class="card"><h3>Moto</h3>
+    <div class="card"><h3>Veicolo</h3>
       <div class="kv">
-        <div><span>Anno</span><b>${esc(it.anno || "-")}</b></div>
-        <div><span>Chilometri</span><b>${esc(kmTxt(it.km) || "-")}</b></div>
+        ${it.mod ? `<div><span>Data</span><b>${esc(dataIt(it.data) || "-")}</b></div>` : ""}
+        <div><span>${it.mod ? "Immatricolazione" : "Anno"}</span><b>${esc(it.anno || "-")}</b></div>
+        <div><span>Km</span><b>${esc(kmTxt(it.km) || "-")}</b></div>
         <div><span>Targa</span><b>${esc(it.targa || "-")}</b></div>
         <div><span>Telaio</span><b>${esc(it.telaio || "-")}</b></div>
       </div>
       <div class="tags">${DOCS.map((d,i) => `<span class="tag${docs.includes(i) ? "" : " off"}">${esc(d)}</span>`).join("")}</div>
     </div>
-    <div class="card"><h3>Stato della moto</h3><div class="cl">${groups}${none.length ? `<div><span class="dot x"></span><span><b>Non controllato:</b> ${none.map(esc).join(", ")}</span></div>` : ""}</div></div>
-    <div class="card"><h3>Difetti estetici</h3><p style="white-space:pre-wrap">${esc(it.dif || "Nessuno indicato.")}</p></div>
+    ${it.mod ? viewModulo(it) : `<div class="card"><h3>Stato della moto</h3><div class="cl">${groups}${none.length ? `<div><span class="dot x"></span><span><b>Non controllato:</b> ${none.map(esc).join(", ")}</span></div>` : ""}</div></div>
+    <div class="card"><h3>Difetti estetici</h3><p style="white-space:pre-wrap">${esc(it.dif || "Nessuno indicato.")}</p></div>`}
     ${isCapo() ? `<div class="card"><h3>Valutazione</h3><p class="small mut">Solo i responsabili possono cambiare lo stato.</p>
       <div class="seg" role="group" aria-label="Stato del ritiro">${STATI.map(k => `<button data-act="status" data-st="${esc(k)}" aria-pressed="${st === k}">${k}</button>`).join("")}</div></div>` : ""}
     ${canManage(it) ? `<div class="card"><h3>Gestisci scheda</h3>
@@ -594,32 +654,70 @@ function viewDetail(){
       </div></div>` : ""}`;
 }
 
+// il modulo compilato, da guardare (non si modifica)
+function viewModulo(it){
+  const dn = it.danni || {}, pc = it.pc || {}, es = it.es || {}, di = it.dich || {};
+  return `<div class="card"><h3>Stato estetico</h3>
+      <div class="moto2">${[["s","Lato sinistro"],["d","Lato destro"]].map(([sd, t]) => `<figure class="mfig"><div class="mpad ro">${motoSvg(sd, dn[sd])}</div><figcaption>${t}${(dn[sd] || []).length ? ` · <b>${dn[sd].length}</b> segni` : ""}</figcaption></figure>`).join("")}</div>
+      <p style="white-space:pre-wrap">${esc(it.dif || "Nessun danno descritto.")}</p></div>
+    <div class="card"><h3>Controlli</h3><div>
+      ${PC.map(([k, l]) => { const b = banda(pc[k]); return `<div class="crow"><span>${l}</span><span class="pcv ${b ? b.k : ""}">${b ? `${pc[k]}% · ${ESN[b.e]}` : "Non controllato"}</span></div>`; }).join("")}
+      ${CK.map(([k, l]) => `<div class="crow"><span>${l}</span><span class="pcv es-${es[k] || ""}">${ESN[es[k]] || "Non controllato"}</span></div>`).join("")}
+    </div></div>
+    <div class="card"><h3>Esito della prova su strada</h3><p style="white-space:pre-wrap">${esc(it.prova || "Non indicato.")}</p></div>
+    <div class="card"><h3>Dichiarazione del cliente</h3><div>
+      ${DICH.map(([k, t]) => `<div class="crow"><span>${esc(t.replace("{km}", kmTxt(it.km) || "____"))}</span><b class="yn-${di[k] || ""}">${di[k] === "si" ? "Sì" : di[k] === "no" ? "No" : "—"}</b></div>`).join("")}
+    </div></div>`;
+}
 function viewNew(){
   const d = S.draft, me = nameOf(ME);
-  return `${readOnlyNote()}<div class="dhead"><h2>Nuovo ritiro</h2></div>
+  const dett = (k, lab, ph) => `${D ? `<div class="mic"><button data-act="mic" data-t="${k}" class="${listening && S.micT === k ? "on" : ""}">${icon(IC.mic)}<span class="micTxt">${listening && S.micT === k ? "Ferma" : "Detta"}</span></button><span class="small mut micState" role="status"></span></div>` : ""}
+      <textarea id="d_${k}" aria-label="${lab}" placeholder="${ph}">${esc(d[k])}</textarea>
+      <p class="partial" id="partial_${k}" aria-live="polite"></p>`;
+  return `${readOnlyNote()}<div class="dhead"><h2>Modulo stato d'uso</h2></div>
     <div class="author"><span class="av">${esc(initials(me))}</span><span><span class="small mut">In compilazione da</span><br><b>${esc(me)}</b>${isCapo() ? ` <span class="mut">· responsabile</span>` : ""}</span></div>
+    <div class="card"><h3>Veicolo</h3>
+      <label class="f fdata">Data<input type="date" data-k="data" value="${esc(d.data || oggiISO())}"></label>
+      <div class="grid">
+      ${FIELDS.map(([k,l,im,up]) => (k === "marca" || k === "modello")
+        ? `<div class="f ac"><label for="ac_${k}">${l}</label><input id="ac_${k}" data-k="${k}" data-ac="${k}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug_${k}" autocomplete="off" autocapitalize="words" placeholder="${k === "marca" ? "Tocca o scrivi, es. YA" : "Scrivi 2-3 lettere o numeri"}" value="${esc(d[k])}"><ul class="sug" id="sug_${k}" role="listbox" aria-label="${l}" hidden></ul></div>`
+        : `<label class="f">${l}<input data-k="${k}" ${up ? `data-up="1" class="up" autocapitalize="characters" spellcheck="false"` : ""} ${k === "km" ? `inputmode="decimal" placeholder="es. 12.500 o 28 ore"` : k === "anno" ? `placeholder="es. 03/2021"` : ""} autocomplete="off" value="${esc(d[k])}"></label>`).join("")}
+    </div></div>
     <div class="card"><h3>Cliente</h3><div class="grid">
       ${CFIELDS.map(([k,l,ty,ac]) => `<label class="f">${l}<input data-k="${k}" type="${ty}" autocomplete="off" value="${esc(d[k])}"></label>`).join("")}
     </div></div>
-    <div class="card"><h3>Moto</h3><div class="grid">
-      ${FIELDS.map(([k,l,im]) => (k === "marca" || k === "modello")
-        ? `<div class="f ac"><label for="ac_${k}">${l}</label><input id="ac_${k}" data-k="${k}" data-ac="${k}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug_${k}" autocomplete="off" autocapitalize="words" placeholder="${k === "marca" ? "Tocca o scrivi, es. YA" : "Scrivi 2-3 lettere o numeri"}" value="${esc(d[k])}"><ul class="sug" id="sug_${k}" role="listbox" aria-label="${l}" hidden></ul></div>`
-        : `<label class="f">${l}<input data-k="${k}" ${im ? `inputmode="${im}"` : ""} autocomplete="off" value="${esc(d[k])}"></label>`).join("")}
-    </div></div>
-    <div class="card"><h3>Documenti e accessori</h3><div class="chk">${DOCS.map((x,i) => `<button data-act="ddoc" data-i="${i}" aria-pressed="${d.docs.includes(i)}">${esc(x)}</button>`).join("")}</div></div>
-    <div class="card"><h3>Stato della moto</h3><div>${CHECKS.map((c,i) => `<div class="crow"><span>${esc(c)}</span><div class="seg" role="group" aria-label="${esc(c)}">${LV.map(([v,l]) => `<button data-act="dchk" data-i="${i}" data-v="${v}" aria-pressed="${d.chk[i] === v}">${l}</button>`).join("")}</div></div>`).join("")}</div></div>
-    <div class="card"><h3>Difetti estetici</h3>
-      <p class="small mut" id="micHint">${D ? "Tocca Detta e descrivi i difetti a voce, oppure scrivi." : "Per dettare, tocca il microfono sulla tastiera del telefono e parla."}</p>
-      ${D ? `<div class="mic"><button id="mic" data-act="mic" class="${listening ? "on" : ""}">${icon(IC.mic)}<span id="micTxt">${listening ? "Ferma" : "Detta"}</span></button><span class="small mut" id="micState" role="status"></span></div>` : ""}
-      <textarea id="d_dif" aria-label="Difetti estetici">${esc(d.dif)}</textarea>
-      <p class="partial" id="partial" aria-live="polite"></p>
+    <div class="card"><h3>Stato estetico</h3>
+      <p class="small mut">Tocca il disegno dove c'è un graffio, un'ammaccatura o un pezzo rovinato: compare un punto rosso. Tocca il punto per toglierlo.</p>
+      <div class="moto2">${[["s","Lato sinistro"],["d","Lato destro"]].map(([sd, t]) => `<figure class="mfig"><div class="mpad" data-side="${sd}" role="button" tabindex="0" aria-label="Segna un danno sul ${t.toLowerCase()}">${motoSvg(sd, d.danni[sd])}</div><figcaption>${t}${d.danni[sd].length ? ` · <b>${d.danni[sd].length}</b> segni` : ""}</figcaption></figure>`).join("")}</div>
+      ${dett("dif", "Descrizione dei danni", "Es. carter e telaio ripassati con pennarello, radiatore destro perde…")}
+    </div>
+    <div class="card"><h3>Controlli</h3>
+      <p class="small mut">Sposta il cursore sulla percentuale: il colore e l'esito si mettono da soli.</p>
+      <div class="legend">${BANDE.map(([k, r]) => `<span class="pcv ${k}">${r}%</span>`).join("")}</div>
+      <div>${PC.map(([k, l]) => pcRow(k, l, d.pc[k])).join("")}
+      ${CK.map(([k, l]) => `<div class="crow"><span>${l}</span><div class="seg es" role="group" aria-label="${l}">${ESITI.map(([v, t]) => `<button data-act="des" data-k="${k}" data-v="${v}" aria-pressed="${d.es[k] === v}">${t}</button>`).join("")}</div></div>`).join("")}</div>
+    </div>
+    <div class="card"><h3>Esito della prova su strada</h3>
+      ${dett("prova", "Esito della prova su strada", "Es. frizione trascina, rumori distribuzione…")}
+    </div>
+    <div class="card"><h3>Dichiarazione del cliente</h3>
+      <p class="small mut">Va sulla seconda pagina del PDF, dove firma il cliente. Chiedi al cliente e segna Sì o No.</p>
+      <div>${DICH.map(([k, t]) => `<div class="crow"><span>${esc(t).replace("{km}", `<b id="dich_km">${esc(kmTxt(d.km) || "km indicati sopra")}</b>`)}</span><div class="seg yn" role="group" aria-label="${esc(t.replace(" ({km})", ""))}">${[["si","Sì"],["no","No"]].map(([v, l]) => `<button data-act="ddich" data-k="${k}" data-v="${v}" aria-pressed="${d.dich[k] === v}">${l}</button>`).join("")}</div></div>`).join("")}</div>
+      <p class="small mut">${esc(DICH_FINE)}</p>
     </div>
     <div class="card"><h3>Foto</h3>
       <p class="small mut">${assets ? "Sotto ogni riquadro: la macchina fotografica scatta, l'immagine sceglie dalla galleria." : "Per caricare le foto serve il permesso di modifica: chiedilo a un responsabile."}</p>
       <div class="addall"><label class="pb main${assets ? "" : " dis"}">${icon(IC.img)}Aggiungi più foto dalla galleria<input type="file" accept="image/*" multiple data-multi="1" ${assets ? "" : "disabled"}></label><span class="small mut" id="shotCount">${photos.filter(Boolean).length} di ${SHOTS.length}</span></div>
       <div class="shots" id="shots">${shotsHtml()}</div></div>
+    <div class="card"><h3>Documenti e accessori</h3><div class="chk">${DOCS.map((x,i) => `<button data-act="ddoc" data-i="${i}" aria-pressed="${d.docs.includes(i)}">${esc(x)}</button>`).join("")}</div></div>
     <div class="actions"><button class="primary" data-act="save" ${S.busy ? "disabled" : ""}>${S.busy ? esc(S.busy) : "Salva ritiro"}</button>${!S.busy && !draftEmpty() ? `<button data-act="reset">Ricomincia</button>` : ""}<span class="err" id="err" role="alert">${esc(S.err)}</span></div>
     <p class="small mut">Quello che scrivi si salva da solo sul telefono: se l'app si chiude per sbaglio, lo ritrovi qui.</p>`;
+}
+// una riga dei controlli: nome, percentuale colorata con l'esito, cursore (a passi di 5), tasto per togliere
+function pcRow(k, l, v){
+  const b = banda(v), set = b != null;
+  return `<div class="pcrow" id="pcrow_${k}"><div class="pctop"><span>${l}</span><span class="pcv ${set ? b.k : ""}">${set ? `${v}% · ${ESN[b.e]}` : "Non controllato"}</span></div>
+    <div class="pcl"><input type="range" min="0" max="100" step="5" value="${set ? v : 100}" class="pcr${set ? " " + b.k : " unset"}" data-pc="${k}" aria-label="${l}: percentuale">${set ? `<button class="pcx" data-act="pcx" data-k="${k}" aria-label="Togli la percentuale di ${l}">Togli</button>` : ""}</div></div>`;
 }
 function refreshShots(){
   const s = $("shots"); if (s) s.innerHTML = shotsHtml();
@@ -709,7 +807,7 @@ function render(){
   const body = S.view === "detail" ? viewDetail() : S.view === "new" ? viewNew() : S.view === "account" ? viewAccount() : S.view === "arch" ? viewArchive() : viewList();
   const tab = S.view === "detail" ? (S.from || "list") : S.view;
   const dark = isDark(), me = nameOf(ME);
-  app.innerHTML = `<header class="bar"><div><span class="brand">${LOGO}<h1>Ritiro moto usato</h1></span><span class="right"><button class="tbtn" data-act="theme" aria-pressed="${dark}" aria-label="Tema scuro">${icon(dark ? IC.sun : IC.moon)}${dark ? "Chiaro" : "Scuro"}</button><span class="who"><span class="av">${esc(initials(me))}</span><span class="nm">${esc(me)}</span></span></span></div></header>
+  app.innerHTML = `<header class="bar"><div><span class="brand">${LOGO}<span class="tt"><h1>Ritiro moto usato</h1>${FB ? `<span class="rug" role="img" aria-label="Ruggeri Moto Rimini"></span>` : ""}</span></span><span class="right"><button class="tbtn" data-act="theme" aria-pressed="${dark}" aria-label="Tema scuro">${icon(dark ? IC.sun : IC.moon)}${dark ? "Chiaro" : "Scuro"}</button><span class="who"><span class="av">${esc(initials(me))}</span><span class="nm">${esc(me)}</span></span></span></div></header>
     <main>${body}</main>
     <nav class="tabs" aria-label="Sezioni"><div>
       <button data-act="tab" data-v="list" ${tab === "list" ? 'aria-current="page"' : ""}>${icon(IC.list)}Ritiri</button>
@@ -775,12 +873,14 @@ async function start(){
   use("dictation").then(d => {
     if (!d) return;
     D = d;
-    D.onPartial(({text}) => { const p = $("partial"); if (p) p.textContent = text || ""; });
+    // la dettatura scrive nel campo dove si è toccato "Detta" (danni o prova su strada)
+    D.onPartial(({text}) => { const p = $("partial_" + (S.micT || "dif")); if (p) p.textContent = text || ""; });
     D.onFinal(({text}) => {
-      const p = $("partial"); if (p) p.textContent = "";
+      const k = S.micT || "dif", p = $("partial_" + k); if (p) p.textContent = "";
       const t = (text || "").trim(); if (!t) return;
-      S.draft.dif = S.draft.dif.trim() ? S.draft.dif.trimEnd() + " " + t : t;
-      const ta = $("d_dif"); if (ta) ta.value = S.draft.dif;
+      const cur = String(S.draft[k] || "");
+      S.draft[k] = cur.trim() ? cur.trimEnd() + " " + t : t;
+      const ta = $("d_" + k); if (ta) ta.value = S.draft[k];
       saveDraft();
     });
     D.onState(({state}) => { listening = state === "listening"; setMic(); });
@@ -816,7 +916,8 @@ let draftT = null;
 const DKEY = () => "ritiro-bozza-" + ME;
 function draftEmpty(){
   const d = S.draft;
-  const any = Object.entries(d).some(([k, v]) => Array.isArray(v) ? v.length : (v && typeof v === "object") ? Object.keys(v).length : String(v || "").trim());
+  const filled = v => Array.isArray(v) ? v.length > 0 : (v && typeof v === "object") ? Object.values(v).some(filled) : (v != null && String(v).trim() !== "");
+  const any = Object.entries(d).some(([k, v]) => k !== "cop" && filled(v));
   return !any && !photos.some(Boolean);
 }
 function draftData(){
@@ -898,10 +999,17 @@ async function save(){
     const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     const doc = {
       by: ME, t: new Date().toISOString(), stato: "Da valutare",
-      marca: d.marca.trim().slice(0,40), modello: d.modello.trim().slice(0,60), anno: d.anno.trim().slice(0,10), km: d.km.trim().slice(0,12),
+      marca: d.marca.trim().slice(0,40), modello: d.modello.trim().slice(0,60), anno: d.anno.trim().slice(0,15), km: d.km.trim().slice(0,30),
       targa: d.targa.trim().toUpperCase().slice(0,15), telaio: d.telaio.trim().toUpperCase().slice(0,30),
       cliente: d.cliente.trim().slice(0,80), tel: d.tel.trim().slice(0,30), email: d.email.trim().slice(0,100),
-      docs: d.docs.slice().sort((a,b) => a-b), chk: Object.assign({}, d.chk), dif: d.dif.slice(0,4000), foto
+      docs: d.docs.slice().sort((a,b) => a-b), chk: Object.assign({}, d.chk), dif: d.dif.slice(0,4000), foto,
+      // Modulo stato d'uso
+      mod: 1, data: /^\d{4}-\d{2}-\d{2}$/.test(d.data) ? d.data : oggiISO(),
+      danni: {s: (d.danni.s || []).slice(0, 30), d: (d.danni.d || []).slice(0, 30)},
+      pc: Object.fromEntries(PC.map(([k]) => [k, d.pc[k]]).filter(([k, v]) => v != null && v !== "" && !isNaN(+v)).map(([k, v]) => [k, Math.max(0, Math.min(100, Math.round(+v)))])),
+      es: Object.fromEntries(CK.map(([k]) => [k, d.es[k]]).filter(([k, v]) => ESN[v])),
+      prova: String(d.prova || "").slice(0, 2000),
+      dich: Object.fromEntries(DICH.map(([k]) => [k, d.dich[k]]).filter(([k, v]) => v === "si" || v === "no"))
     };
     if (cf) doc.cop = cf.id;
     await db.collection("ritiri").doc(id).set(doc);
@@ -916,18 +1024,154 @@ async function save(){
   }
 }
 
+/* PDF del Modulo stato d'uso (come in Finder: jsPDF si scarica solo quando serve, poi "Condividi" con WhatsApp) */
+let jspdfP = null;
+function caricaJsPdf(){
+  if (window.jspdf) return Promise.resolve(window.jspdf);
+  return jspdfP = jspdfP || new Promise((ok, ko) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; s.onload = () => window.jspdf ? ok(window.jspdf) : ko(new Error("jspdf")); s.onerror = () => { jspdfP = null; ko(new Error("jspdf")); }; document.head.appendChild(s); });
+}
+// disegno SVG -> immagine PNG per il PDF
+function svgPng(svg, w, h){
+  return new Promise((ok, ko) => {
+    const img = new Image();
+    img.onload = () => { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h); ok(c.toDataURL("image/png")); };
+    img.onerror = ko; img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  });
+}
+function imgData(url){
+  return fetch(url).then(r => { if (!r.ok) throw new Error(url); return r.blob(); }).then(b => new Promise((ok, ko) => { const f = new FileReader(); f.onload = () => ok(f.result); f.onerror = ko; f.readAsDataURL(b); }));
+}
+const pdfTxt = s => String(s || "").replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, "...").replace(/[–—]/g, "-");
+async function makePdf(it){
+  const dn = it.danni || {}, pc = it.pc || {}, es = it.es || {}, di = it.dich || {};
+  const [{ jsPDF }, r37, rug, ms, md] = await Promise.all([
+    caricaJsPdf(),
+    svgPng(R37, 400, 400).catch(() => null),
+    FB ? imgData("icons/ruggeri-pdf.png").catch(() => null) : Promise.resolve(null),
+    svgPng(motoSvg("s", dn.s, true), 800, 440).catch(() => null),
+    svgPng(motoSvg("d", dn.d, true), 800, 440).catch(() => null)
+  ]);
+  const doc = new jsPDF({ unit: "mm", format: "a4" });
+  const nero = [25, 25, 28], grigio = [105, 108, 114], riga = [150, 152, 156];
+  const T = (st, pt, col) => { doc.setFont("helvetica", st); doc.setFontSize(pt); doc.setTextColor(...(col || nero)); };
+  const data = dataIt(it.data) || dataIt(String(it.t || "").slice(0, 10)) || "";
+  const linea = (x1, y, x2) => { doc.setDrawColor(...riga); doc.setLineWidth(0.3); doc.line(x1, y, x2, y); };
+  // testo su righe da compilare (come le righe a penna del foglio)
+  const righe = (testo, x, y, w, n, passo) => {
+    T("normal", 10.5); const rr = testo ? doc.splitTextToSize(pdfTxt(testo), w) : [];
+    for (let i = 0; i < n; i++) { linea(x, y + i * passo + 1.2, x + w); if (rr[i]) doc.text(i === n - 1 && rr.length > n ? rr[i].slice(0, -3) + "..." : rr[i], x + 1, y + i * passo); }
+  };
+  // intestazione: marchio R 1937 a sinistra, Ruggeri Moto Rimini a destra, titolo al centro
+  const testata = () => {
+    if (r37) doc.addImage(r37, "PNG", 15, 10, 26, 26);
+    if (rug) doc.addImage(rug, "PNG", 117, 13, 78, 78 * 371 / 1398);
+    T("bold", 16); const tt = "MODULO STATO D'USO", w = doc.getTextWidth(tt);
+    doc.text(tt, 105, 47, { align: "center" }); doc.setDrawColor(...nero); doc.setLineWidth(0.5); doc.line(105 - w / 2, 48.6, 105 + w / 2, 48.6);
+  };
+  const piede = (p) => { T("normal", 8, grigio); doc.text(`Pagina ${p} di 2`, 195, 289, { align: "right" }); };
+
+  /* pagina 1 */
+  testata();
+  T("normal", 9, grigio); doc.text("DATA", 150, 40); T("bold", 11); doc.text(data, 161, 40); linea(160, 41.2, 195);
+  const celle = [["MARCA/MODELLO", `${it.marca || ""} ${it.modello || ""}`.trim()], ["TARGA", it.targa], ["IMMATRICOLAZIONE", it.anno], ["CLIENTE", it.cliente], ["TELAIO", it.telaio], ["KM", kmTxt(it.km)]];
+  doc.setDrawColor(...nero); doc.setLineWidth(0.35);
+  celle.forEach(([l, v], i) => {
+    const x = 15 + (i % 3) * 60, y = 54 + Math.floor(i / 3) * 15;
+    doc.rect(x, y, 60, 15); T("normal", 7, grigio); doc.text(l, x + 2, y + 4);
+    T("bold", 10.5); doc.text(doc.splitTextToSize(pdfTxt(v || ""), 56)[0] || "", x + 2, y + 11);
+  });
+  if (ms) doc.addImage(ms, "PNG", 17, 88, 84, 46.2);
+  if (md) doc.addImage(md, "PNG", 109, 88, 84, 46.2);
+  T("normal", 8, grigio); doc.text("LATO SINISTRO", 59, 137.5, { align: "center" }); doc.text("LATO DESTRO", 151, 137.5, { align: "center" });
+  righe(it.dif, 15, 146, 180, 3, 7);
+  // tabella dei controlli: percentuale con la fascia di colore e il pallino sull'esito
+  const xs = { c: 152, p: 169, d: 186 };
+  T("normal", 9); doc.text("Conforme", xs.c, 170, { align: "center" }); doc.text("Parziale", xs.p, 170, { align: "center" }); doc.text("Difforme", xs.d, 170, { align: "center" });
+  const tutte = PC.map(([k, l]) => [k, l, true]).concat(CK.map(([k, l]) => [k, l, false]));
+  tutte.forEach(([k, l, conPc], i) => {
+    const y = 176.5 + i * 6.3, b = conPc ? banda(pc[k]) : null, e = conPc ? (b && b.e) : es[k];
+    T("normal", 10); doc.text(l, 15, y);
+    if (conPc) {
+      if (b) { const c = BANDE.find(x => x[0] === b.k)[2]; doc.setFillColor(...c); doc.roundedRect(96, y - 3.9, 22, 5.2, 1.5, 1.5, "F"); T("bold", 10, b.k === "vb" || b.k === "ro" ? [255, 255, 255] : nero); doc.text(`${pc[k]} %`, 107, y, { align: "center" }); }
+      else { linea(96, y + 1, 112); T("normal", 10); doc.text("%", 113.5, y); }
+    } else linea(96, y + 1, 135);
+    // pallino pieno sull'esito (il colore di riempimento va rimesso: il testo bianco lo cambia)
+    ["c", "p", "d"].forEach(v => { doc.setDrawColor(...nero); doc.setFillColor(...nero); doc.setLineWidth(0.3); doc.circle(xs[v], y - 1.3, 2, e === v ? "FD" : "S"); });
+  });
+  doc.setFillColor(...nero);
+  const yEs = 176.5 + tutte.length * 6.3 + 5;
+  T("bold", 9.5); doc.text("ESITO DELLA PROVA SU STRADA", 15, yEs);
+  righe(it.prova, 15, yEs + 7, 180, 2, 7);
+  T("bold", 10); doc.text("FIRMA CLIENTE", 15, 280); linea(45, 281, 100);
+  doc.text("FIRMA TECNICO", 110, 280); linea(141, 281, 195);
+  piede(1);
+
+  /* pagina 2: dichiarazione del cedente, la firma il cliente */
+  doc.addPage(); testata();
+  T("normal", 11); doc.text("Dichiarazione del cedente", 15, 64);
+  const moto = [`${it.marca || ""} ${it.modello || ""}`.trim(), it.targa ? "targa " + it.targa : ""].filter(Boolean).join(", ");
+  doc.text(doc.splitTextToSize(pdfTxt(`Io sottoscritto ${it.cliente || "____________________________"} dichiaro che il suddetto veicolo${moto ? " (" + moto + ")" : ""}:`), 180), 15, 73);
+  let y = 90;
+  DICH.forEach(([k, t]) => {
+    const v = di[k];
+    [["si", "SI", 15], ["no", "NO", 29]].forEach(([val, lab, x]) => {
+      doc.setDrawColor(...nero); doc.setLineWidth(0.35);
+      if (v === val) { doc.setFillColor(...nero); doc.rect(x, y - 4.6, 13, 6.5, "FD"); T("bold", 9, [255, 255, 255]); }
+      else { doc.rect(x, y - 4.6, 13, 6.5, "S"); T("normal", 9); }
+      doc.text(lab, x + 6.5, y, { align: "center" });
+    });
+    T("normal", 10.5);
+    const tl = doc.splitTextToSize(pdfTxt(t.replace("{km}", kmTxt(it.km) || "____________")), 148);
+    doc.text(tl, 47, y, { lineHeightFactor: 1.35 });
+    y += Math.max(1, tl.length) * 5 + 7;
+  });
+  T("normal", 10.5); const fine = doc.splitTextToSize(DICH_FINE, 180); doc.text(fine, 15, y + 2, { lineHeightFactor: 1.35 });
+  y += fine.length * 5 + 22;
+  T("normal", 10.5); doc.text("Data", 15, y); T("bold", 10.5); doc.text(data, 27, y - 0.3); linea(25, y + 1.2, 62);
+  T("normal", 10.5); doc.text("Firma dell'interessato", 100, y); linea(141, y + 1.2, 195);
+  piede(2);
+
+  const nome = ("Modulo-stato-uso-" + [it.marca, it.modello, it.targa, it.cliente].filter(Boolean).join("-")).replace(/[^\w àèéìòù-]+/gi, " ").trim().replace(/\s+/g, "-").slice(0, 70) + ".pdf";
+  return new File([doc.output("blob")], nome, { type: "application/pdf" });
+}
+function salvaFile(file){
+  const a = document.createElement("a"), u = URL.createObjectURL(file);
+  a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(u), 60000);
+}
+// "wa": sul telefono si apre Condividi con il PDF allegato (si sceglie WhatsApp e la chat); "save": si scarica
+async function inviaPdf(it, how, btn){
+  if (btn && btn.disabled) return;
+  const lab = btn ? btn.textContent : ""; if (btn) { btn.disabled = true; btn.textContent = "Preparo il PDF…"; }
+  try {
+    let file;
+    try { file = await makePdf(it); } catch (e) { toast("Non riesco a creare il PDF: serve internet la prima volta.", true); return; }
+    const testo = `Modulo stato d'uso ${[it.marca, it.modello, it.targa].filter(Boolean).join(" ")}${it.cliente ? " - " + it.cliente : ""}`;
+    if (how === "wa" && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: testo, text: testo }); return; }
+      catch (e) { if (e && e.name === "AbortError") return; }
+    }
+    salvaFile(file);
+    if (how === "wa") { window.open(`https://wa.me/?text=${encodeURIComponent(testo + ": te lo allego qui.")}`, "_blank", "noopener"); toast("PDF scaricato: allegalo al messaggio di WhatsApp che si è aperto."); }
+    else toast("PDF salvato: lo trovi nei download del telefono.");
+  } finally { if (btn) { btn.disabled = false; btn.textContent = lab; } }
+}
+
 /* Dettatura */
 function setMic(){
-  const m = $("mic"); if (!m) return;
-  m.classList.toggle("on", listening);
-  const t = $("micTxt"); if (t) t.textContent = listening ? "Ferma" : "Detta";
-  const st = $("micState"); if (st) st.textContent = listening ? "Ti ascolto." : "";
+  document.querySelectorAll('[data-act="mic"]').forEach(m => {
+    const on = listening && m.dataset.t === (S.micT || "dif"), box = m.parentElement;
+    m.classList.toggle("on", on);
+    const t = m.querySelector(".micTxt"); if (t) t.textContent = on ? "Ferma" : "Detta";
+    const st = box && box.querySelector(".micState"); if (st) st.textContent = on ? "Ti ascolto." : "";
+  });
 }
-function toggleMic(){
+function toggleMic(k){
   if (!D) return;
   if (listening) { D.stop().catch(() => {}); return; }
+  S.micT = k || "dif";
   D.start().catch(err => {
-    const r = String((err && (err.code || err.message)) || err), st = $("micState");
+    const r = String((err && (err.code || err.message)) || err), b = document.querySelector(`[data-act="mic"][data-t="${S.micT}"]`), st = b && b.parentElement.querySelector(".micState");
     if (st) st.textContent = /not_granted/.test(r) ? "Microfono non permesso: scrivi o usa il microfono della tastiera." : "La dettatura non è partita: riprova.";
   });
 }
@@ -1081,7 +1325,22 @@ function go(view){
   if (view === "account" && isCapo() && TEAM === null) loadTeam();
 }
 
+// disegno della moto: un tocco mette un punto rosso, un tocco sul punto lo toglie
+function tapMoto(pad, cx, cy){
+  const sd = pad.dataset.side, svg = pad.querySelector("svg"); if (!svg) return;
+  const r = svg.getBoundingClientRect(); if (!r.width) return;
+  const x = Math.max(0, Math.min(100, (cx - r.left) / r.width * 100)), y = Math.max(0, Math.min(100, (cy - r.top) / r.height * 100));
+  const list = S.draft.danni[sd] || (S.draft.danni[sd] = []);
+  const near = list.findIndex(([a, b]) => Math.hypot((a - x) * r.width / 100, (b - y) * r.height / 100) < 16);
+  if (near >= 0) list.splice(near, 1); else if (list.length < 30) list.push([+x.toFixed(1), +y.toFixed(1)]);
+  pad.innerHTML = motoSvg(sd, list);
+  const cap = pad.parentElement.querySelector("figcaption");
+  if (cap) cap.innerHTML = (sd === "s" ? "Lato sinistro" : "Lato destro") + (list.length ? ` · <b>${list.length}</b> segni` : "");
+  saveDraft();
+}
 document.addEventListener("click", e => {
+  const pad = e.target.closest(".mpad[data-side]");
+  if (pad) { tapMoto(pad, e.clientX, e.clientY); return; }
   const b = e.target.closest("[data-act]"); if (!b) return;
   const a = b.dataset.act;
   if (a === "theme") { theme = isDark() ? "light" : "dark"; applyTheme(); try { localStorage.setItem("ritiro-usato-tema", theme); } catch (err) {} render(); }
@@ -1128,7 +1387,20 @@ document.addEventListener("click", e => {
       S.draft = emptyDraft(); S.err = ""; clearDraft(); render(); window.scrollTo(0,0);
     });
   }
-  else if (a === "mic") toggleMic();
+  else if (a === "mic") toggleMic(b.dataset.t);
+  else if (a === "des" || a === "ddich") {
+    const o = a === "des" ? S.draft.es : S.draft.dich, k = b.dataset.k, v = b.dataset.v;
+    if (o[k] === v) delete o[k]; else o[k] = v;
+    b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", o[k] === x.dataset.v));
+    saveDraft();
+  }
+  else if (a === "pcx") {
+    const k = b.dataset.k; delete S.draft.pc[k];
+    const row = $("pcrow_" + k), l = (PC.find(x => x[0] === k) || [])[1];
+    if (row && l) { const tmp = document.createElement("div"); tmp.innerHTML = pcRow(k, l, null); row.replaceWith(tmp.firstElementChild); }
+    saveDraft();
+  }
+  else if (a === "pdf") { const id = b.dataset.id || S.sel; if (R[id]) inviaPdf(Object.assign({id}, R[id]), b.dataset.how, b); }
   else if (a === "save") save();
   else if (a === "capo") { const id = b.dataset.u, on = b.dataset.on === "1"; saveCfg(n => { n.capi = n.capi.filter(x => x !== id); if (on) n.capi.push(id); }); }
   else if (a === "block") {
@@ -1148,8 +1420,23 @@ document.addEventListener("input", e => {
   const t = e.target;
   if (t.id === "q") { S.q = t.value; const l = $("list"); if (l) l.innerHTML = listItems(); }
   else if (t.id === "qa") { S.qa = t.value; const l = $("alist"); if (l) l.innerHTML = listItems("arch"); }
-  else if (t.dataset && t.dataset.k) { S.draft[t.dataset.k] = t.value; if (t.dataset.ac) openAc(t.dataset.ac); saveDraft(); }
-  else if (t.id === "d_dif") { S.draft.dif = t.value; saveDraft(); }
+  else if (t.dataset && t.dataset.pc) {
+    // cursore della percentuale: aggiorna colore ed esito senza ridisegnare la pagina
+    const k = t.dataset.pc, v = Math.round(+t.value), b = banda(v);
+    S.draft.pc[k] = v;
+    t.className = "pcr " + b.k;
+    const row = $("pcrow_" + k), lab = row && row.querySelector(".pcv");
+    if (lab) { lab.className = "pcv " + b.k; lab.textContent = `${v}% · ${ESN[b.e]}`; }
+    if (row && !row.querySelector(".pcx")) { const x = document.createElement("button"); x.className = "pcx"; x.dataset.act = "pcx"; x.dataset.k = k; x.textContent = "Togli"; x.setAttribute("aria-label", "Togli la percentuale"); t.after(x); }
+    saveDraft();
+  }
+  else if (t.dataset && t.dataset.k) {
+    if (t.dataset.up) { const p = t.selectionStart, up = t.value.toUpperCase(); if (up !== t.value) { t.value = up; try { t.setSelectionRange(p, p); } catch (err) {} } }
+    S.draft[t.dataset.k] = t.value; if (t.dataset.ac) openAc(t.dataset.ac);
+    if (t.dataset.k === "km") { const s = $("dich_km"); if (s) s.textContent = kmTxt(t.value) || "km indicati sopra"; }
+    saveDraft();
+  }
+  else if (t.id === "d_dif" || t.id === "d_prova") { S.draft[t.id.slice(2)] = t.value; saveDraft(); }
 });
 document.addEventListener("change", e => {
   const t = e.target;

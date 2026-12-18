@@ -4,6 +4,7 @@
 #login form{width:min(380px,100%);display:grid;gap:14px;justify-items:center}
 #login .lg{width:110px;height:110px}
 #login h1{margin:0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:38px;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+#login .login-rug{display:block;width:min(230px,70vw);height:auto;margin:4px 0 6px}
 #login .login-txt{margin:0;font-size:16px;color:#b9c0c7;line-height:1.45}
 #loginGoogle{font:inherit;font-size:17px;font-weight:600;width:100%;min-height:52px;border:0;border-radius:12px;background:#ff6d51;color:#15181b;cursor:pointer}
 #loginMsg{min-height:1.3em;margin:0;font-size:15px;color:#ffb4a5}
