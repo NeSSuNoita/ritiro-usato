@@ -389,10 +389,11 @@ const emptyDraft = () => ({data:"",marca:"",modello:"",anno:"",km:"",targa:"",te
 const oggiISO = () => { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const dataIt = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
 
-/* Disegno della moto (originale, semplice) per segnare i danni: guarda a destra = lato sinistro */
+/* Disegno della moto (originale, semplice) per segnare i danni: guarda a destra = lato destro */
 const MOTO_P = `<circle cx="45" cy="80" r="23"/><circle cx="45" cy="80" r="15"/><circle cx="45" cy="80" r="3"/><circle cx="157" cy="80" r="23"/><circle cx="157" cy="80" r="15"/><circle cx="157" cy="80" r="3"/><path d="M157 80 139 33M139 33l-8-8M126 24l18-3M142 40q9-2 11 6-6 4-13 1zM135 64q22-18 43-4M96 46q6-16 30-14l10 6-4 10q-18 4-36-2zM58 47q16-8 38-1v4q-20 2-40 1zM30 42l28 5-2 5-22 2q-6-6-4-12zM28 58q14-12 30-4M90 58h32l6 20-26 6-14-12zM132 48l-10 10M96 52l-6 6M45 80l51-8M66 52l10 20M98 80q-20 6-42-8l4-6q18 10 40 8"/>`;
 function motoSvg(side, dots, perPdf){
-  const flip = side === "d" ? ` transform="translate(200 0) scale(-1 1)"` : "";
+  // il disegno base guarda a destra = si vede il lato DESTRO della moto; per il sinistro lo specchio
+  const flip = side === "s" ? ` transform="translate(200 0) scale(-1 1)"` : "";
   const pts = (dots || []).map(([x, y]) => `<circle class="dd" cx="${(x * 2).toFixed(1)}" cy="${(y * 1.1).toFixed(1)}" r="5" fill="#e03a1e" stroke="#fff" stroke-width="1.5"/>`).join("");
   return `<svg ${perPdf ? `xmlns="http://www.w3.org/2000/svg" width="800" height="440" color="#222"` : `class="moto" aria-hidden="true"`} viewBox="0 0 200 110"><g${flip} fill="none" stroke="currentColor" stroke-width="${perPdf ? 1.6 : 2}" stroke-linecap="round" stroke-linejoin="round">${MOTO_P}</g>${pts}</svg>`;
 }
@@ -640,7 +641,7 @@ function viewDetail(){
     </div>
     <div class="card"><h3>Veicolo</h3>
       <div class="kv">
-        ${it.mod ? `<div><span>Data</span><b>${esc(dataIt(it.data) || "-")}</b></div>` : ""}
+        ${it.mod ? `<div><span>Data di ritiro</span><b>${esc(dataIt(it.data) || "-")}</b></div>` : ""}
         <div><span>${it.mod ? "Immatricolazione" : "Anno"}</span><b>${esc(immTxt(it.anno) || "-")}</b></div>
         <div><span>Km</span><b>${esc(kmTxt(it.km) || "-")}</b></div>
         <div><span>Targa</span><b>${esc(it.targa || "-")}</b></div>
@@ -682,7 +683,7 @@ function viewNew(){
   return `${readOnlyNote()}<div class="dhead"><h2>Modulo stato d'uso</h2></div>
     <div class="author"><span class="av">${esc(initials(me))}</span><span><span class="small mut">In compilazione da</span><br><b>${esc(me)}</b>${isCapo() ? ` <span class="mut">· responsabile</span>` : ""}</span></div>
     <div class="card"><h3>Veicolo</h3>
-      <label class="f fdata">Data<input type="date" data-k="data" value="${esc(d.data || oggiISO())}"></label>
+      <label class="f fdata">Data di ritiro<input type="date" data-k="data" value="${esc(d.data || oggiISO())}"></label>
       <div class="grid">
       ${FIELDS.map(([k,l,im,up]) => (k === "marca" || k === "modello")
         ? `<div class="f ac"><label for="ac_${k}">${l}</label><input id="ac_${k}" data-k="${k}" data-ac="${k}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug_${k}" autocomplete="off" autocapitalize="words" placeholder="${k === "marca" ? "Tocca o scrivi, es. YA" : "Scrivi 2-3 lettere o numeri"}" value="${esc(d[k])}"><ul class="sug" id="sug_${k}" role="listbox" aria-label="${l}" hidden></ul></div>`
@@ -1077,7 +1078,7 @@ async function makePdf(it){
 
   /* pagina 1 */
   testata();
-  T("normal", 9, grigio); doc.text("DATA", 150, 40); T("bold", 11); doc.text(data, 161, 40); linea(160, 41.2, 195);
+  T("normal", 9, grigio); doc.text("DATA DI RITIRO", 158, 40, { align: "right" }); T("bold", 11); doc.text(data, 161, 40); linea(160, 41.2, 195);
   const celle = [["MARCA/MODELLO", `${it.marca || ""} ${it.modello || ""}`.trim()], ["TARGA", it.targa], ["IMMATRICOLAZIONE", immTxt(it.anno)], ["CLIENTE", it.cliente], ["TELAIO", it.telaio], ["KM", kmTxt(it.km)]];
   doc.setDrawColor(...nero); doc.setLineWidth(0.35);
   celle.forEach(([l, v], i) => {
