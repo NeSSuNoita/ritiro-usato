@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta name="theme-color" content="#15181b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ritiro usato">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/logo-192.png">
+<link rel="apple-touch-icon" href="icons/logo-192.png">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ritiro moto usato</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* logo dell'app (disegno originale): moto al centro, due frecce in cerchio = permuta */
+:root{--logo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30.5' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3Cpath d='M10.3 21.9A24 24 0 0 1 52.8 20M53.7 42.1A24 24 0 0 1 11.2 44' fill='none' stroke='%23000' stroke-width='3.6' stroke-linecap='round'/%3E%3Cpath d='M55.9 17 48.7 21.2 55.1 23.9zM8.1 47 15.3 42.8 8.9 40.1z' fill='%23000' stroke='%23000' stroke-width='1' stroke-linejoin='round'/%3E%3Cg transform='translate(32 32) scale(1.08) translate(-32 -33.75)'%3E%3Cg fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='22.5' cy='38' r='5.5'/%3E%3Ccircle cx='41.5' cy='38' r='5.5'/%3E%3Cpath d='M22.5 38l5.5-6.5h8l5.5 6.5M18.5 29.5H28c1.6-2.4 4-3.2 7.2-2.4l2.4 1.6M41.5 38l-4-13M35 24h5'/%3E%3C/g%3E%3Crect x='28.5' y='32.5' width='7' height='4' rx='1' fill='%23000'/%3E%3C/g%3E%3C/svg%3E")}
+:root{color-scheme:light;--bg:#f1f2f3;--card:#ffffff;--ink:#141619;--mut:#5b646d;--line:#dcdfe3;--soft:#e9ecef;--acc:#c8371f;--warn:#a35b00;--ok:#2b5d84;--good:#2e7d32;--notebg:#fff4e5;--night:#15181b;--nightInk:#eef0f2}
+html.scuro{color-scheme:dark!important;--bg:#0f1113;--card:#1a1d20;--ink:#eceef0;--mut:#9aa3ac;--line:#2d3237;--soft:#24282c;--acc:#ff6d51;--warn:#f2a948;--ok:#86b8de;--good:#66bb6a;--notebg:#2b2114}
+html.chiaro{color-scheme:light!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans","Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;line-height:1.05;margin:0;font-weight:700}
+p{margin:0}
+a{color:var(--ok)}
+button{font:inherit;font-size:15px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mut{color:var(--mut)}.small{font-size:14px}
+
+.splash{min-height:100vh;display:grid;place-items:center;background:var(--night);color:var(--nightInk);padding:24px 16px}
+.splash>div{max-width:440px;display:grid;gap:14px}
+.splash h1{font-size:56px}
+.splash p{color:#b9c0c7}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid #555c63;border-top-color:#eef0f2;border-radius:50%;animation:g 1s linear infinite;vertical-align:-3px;margin-right:8px}
+.spin.dk{border-color:var(--line);border-top-color:var(--ink)}
+@keyframes g{to{transform:rotate(360deg)}}
+
+.bar{position:sticky;top:0;z-index:5;color:var(--nightInk);background:var(--night)}
+/* il logo dell'app, molto grande e in trasparenza, dietro a tutto */
+body::before{content:"";position:fixed;left:50%;bottom:90px;transform:translateX(-50%);width:min(560px,92vw);aspect-ratio:1;background:var(--ink);opacity:.05;pointer-events:none;z-index:-1;
+  -webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat}
+html.scuro body::before{opacity:.06}
+.brand{display:flex;align-items:center;gap:10px}
+.lg{flex:none;display:block}
+.lg .la{stroke:var(--acc)}.lg .lf{fill:var(--acc)}
+.bar .lg{width:40px;height:40px}
+.splash .lg{width:96px;height:96px}
+.bar>div{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bar h1{font-size:28px}
+@media(max-width:420px){.bar h1{font-size:24px;white-space:nowrap}.bar .tbtn{font-size:0;gap:0;padding:6px 10px}.bar .tbtn svg{width:20px;height:20px}}
+.right{display:flex;align-items:center;gap:10px}
+.tbtn{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid #3a4046;color:#eef0f2;min-height:40px;padding:6px 12px;font-size:14px}
+.tbtn svg{width:18px;height:18px}
+.who{display:flex;align-items:center;gap:8px;font-size:14px;color:#c3c9cf}
+.av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:600;font-size:13px;flex:none}
+@media(max-width:420px){.who .nm{display:none}}
+.note{background:var(--notebg);border:1px solid var(--warn);border-radius:12px;padding:12px 14px;font-size:14px}
+main{max-width:760px;margin:0 auto;padding:16px 16px 110px;display:grid;gap:16px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs>div{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.tabs button{border:0;border-radius:0;background:none;min-height:60px;display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--mut)}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current=page]{color:var(--acc);font-weight:600}
+
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat b{display:block;font:700 34px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+.stat span{font-size:13px;color:var(--mut)}
+.stat.hot b{color:var(--acc)}
+.search{display:grid;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chips button{flex:none;border-radius:999px;padding:6px 14px;font-size:14px;min-height:40px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.list{display:grid;gap:10px}
+.item{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:center;text-align:left;padding:10px;border-radius:12px;width:100%}
+.th{border-radius:8px;overflow:hidden;aspect-ratio:4/3;background:var(--soft);display:grid;place-items:center;color:var(--mut)}
+.th img{display:block;width:100%;height:100%;object-fit:cover}
+.th svg{width:46%;height:auto}
+.item h3{font-size:22px}
+.row1{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.meta{font-size:14px;color:var(--mut)}
+.pill{display:inline-block;flex:none;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.pill.n{color:var(--acc)}.pill.v{color:var(--warn)}.pill.r{color:var(--ok)}
+.empty{padding:24px;text-align:center;color:var(--mut)}
+.by{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.by b{color:var(--ink);font-weight:600}
+.av.sm{width:22px;height:22px;font-size:11px}
+
+.back{justify-self:start;border:0;background:none;padding-left:0;color:var(--mut)}
+.dhead{display:grid;gap:6px}
+.dhead h2{font-size:38px}
+.author{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.author .av{width:44px;height:44px;font-size:18px}
+.galw{display:grid;gap:8px}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px}
+.gal figure{flex:0 0 85%;margin:0;scroll-snap-align:start;position:relative;border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:var(--soft)}
+.gal figure img{display:block;width:100%;height:100%;object-fit:cover}
+.gal figcaption{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.gal figcaption span,.gal figcaption a{background:rgba(15,17,19,.82);color:#fff;font-size:13px;padding:3px 8px;border-radius:6px;text-decoration:none}
+.galnav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px}
+.card h3{font-size:24px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kv div{display:grid}
+.kv span{font-size:13px;color:var(--mut)}
+.kv b{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--soft)}
+.tag.off{color:var(--mut);text-decoration:line-through}
+.cl{display:grid;gap:6px}
+.cl div{display:flex;gap:8px;align-items:baseline}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;transform:translateY(1px)}
+.dot.b{background:var(--good)}.dot.r{background:var(--warn)}.dot.d{background:var(--acc)}.dot.x{background:var(--line)}
+.seg{display:flex}
+.seg button{flex:1;border-radius:0;padding:8px 10px;font-size:14px;white-space:nowrap}
+.seg button:first-child{border-radius:10px 0 0 10px}
+.seg button:last-child{border-radius:0 10px 10px 0}
+.seg button+button{border-left:0}
+.seg button[aria-pressed=true]{color:var(--card);font-weight:600}
+.seg [data-v=b][aria-pressed=true]{background:var(--good);border-color:var(--good)}
+.seg [data-st="Ritirata"][aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.seg [data-v=r][aria-pressed=true],.seg [data-st="In valutazione"][aria-pressed=true]{background:var(--warn);border-color:var(--warn)}
+.seg [data-v=d][aria-pressed=true],.seg [data-st="Da valutare"][aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.primary{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:600}
+a.btnl{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:600}
+a.btnl.primary{background:var(--acc);color:#fff;border-color:var(--acc)}
+.danger{color:var(--acc);border-color:var(--acc)}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.f{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.ac{position:relative}
+.sug{position:absolute;left:0;right:0;top:100%;z-index:20;margin:4px 0 0;padding:4px;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-height:264px;overflow:auto}
+.sug li{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border-radius:8px;cursor:pointer;color:var(--ink);font-size:15px}
+.sug li:hover,.sug li[aria-selected=true]{background:var(--soft)}
+.sug li .mut{font-size:13px}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.crow:first-child{border-top:0}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.mic{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mic button{display:inline-flex;align-items:center;gap:8px}
+.mic button svg{width:18px;height:18px}
+.mic button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.partial{color:var(--mut);font-style:italic;min-height:1.5em}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.shot{position:relative;display:grid;gap:6px}
+.shot .pic{position:relative;display:grid;place-items:center;aspect-ratio:4/3;border:1.5px dashed var(--line);border-radius:10px;background:var(--soft);overflow:hidden;text-align:center;font-size:14px;color:var(--mut);padding:8px}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot.has .pic{border-style:solid;border-color:var(--good)}
+.sbtn{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pb{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:4px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:13px;font-weight:600;cursor:pointer;overflow:hidden}
+.pb svg{width:18px;height:18px;flex:none}
+.pb.ico svg{width:26px;height:26px}
+.pb:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.pb input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0;width:100%}
+.pb.main{background:var(--acc);color:#fff;border-color:var(--acc);padding:8px 16px;font-size:15px}
+.pb.dis{opacity:.5;pointer-events:none}
+.addall{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.shot .upst{position:absolute;left:6px;top:44px;right:6px;background:rgba(15,17,19,.82);color:#fff;font-size:11px;padding:3px 6px;border-radius:4px;display:flex;align-items:center}
+.shot .upst .spin{width:12px;height:12px;border-width:2px;margin-right:6px;border-color:#666;border-top-color:#fff}
+.shot .upst.bad{background:#b3261e}
+.shot .lab{position:absolute;left:6px;bottom:6px;background:rgba(15,17,19,.82);color:#fff;font-size:12px;padding:2px 6px;border-radius:4px}
+.shot .rm{position:absolute;top:6px;right:6px;z-index:2;min-height:32px;padding:2px 10px;font-size:13px}
+/* foto di copertina: la stellina */
+.cvb{position:absolute;top:6px;left:6px;z-index:2;min-height:32px;padding:2px 8px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;background:rgba(15,17,19,.72);color:#fff;border:0;border-radius:8px}
+.cvb svg{width:16px;height:16px}
+.cvb[aria-pressed=true],.cvb.on{background:var(--acc);color:#fff}
+.gal .cvb{top:8px;left:8px;min-height:36px;font-size:13px;padding:4px 10px}
+.shot .cvb{top:auto;left:auto;right:6px;bottom:52px;width:34px;height:34px;padding:0;justify-content:center}
+.shot .cvb svg{width:18px;height:18px}
+.shot.cv .pic{border:3px solid var(--acc)}
+.shot.cv .lab{background:var(--acc)}
+.err{color:var(--acc);font-size:14px}
+
+.profile{display:grid;gap:10px;justify-items:start}
+.profile .av{width:64px;height:64px;font-size:24px}
+.team{display:grid}
+.mrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.mrow:first-child{border-top:0}
+.mi{display:grid}.mi span{overflow-wrap:anywhere}
+.mbtn{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mbtn button{min-height:40px;padding:6px 10px;font-size:14px}
+ol.steps{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px}
+
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);z-index:9;max-width:min(560px,92vw);background:var(--night);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:15px;display:flex;gap:14px;align-items:center;justify-content:space-between;width:max-content}
+.toast[hidden]{display:none}
+.toast .undo{flex:none;background:none;color:#fff;border:1px solid #fff;min-height:40px;padding:4px 14px;font-weight:600}
+/* scheda colorata tenue secondo lo stato */
+.item.st-n{background:color-mix(in srgb,var(--acc) 9%,var(--card));border-color:color-mix(in srgb,var(--acc) 35%,var(--line))}
+.item.st-v{background:color-mix(in srgb,var(--warn) 11%,var(--card));border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
+.item.st-r{background:color-mix(in srgb,var(--ok) 10%,var(--card));border-color:color-mix(in srgb,var(--ok) 38%,var(--line))}
+html.scuro .item.st-n{background:color-mix(in srgb,var(--acc) 13%,var(--card))}
+html.scuro .item.st-v{background:color-mix(in srgb,var(--warn) 13%,var(--card))}
+html.scuro .item.st-r{background:color-mix(in srgb,var(--ok) 13%,var(--card))}
+.sw{position:relative;border-radius:12px;overflow:hidden}
+.sw .item{position:relative;z-index:1;transition:transform .2s ease;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.sw.drag .item{transition:none}
+.sw.open-l .item{transform:translateX(104px)}
+.sw.open-r .item{transform:translateX(-104px)}
+.trash,.swr{position:absolute;top:0;bottom:0;width:104px;border:0;color:#fff;display:grid;place-content:center;justify-items:center;gap:2px;font-size:13px;font-weight:600;min-height:0;padding:0}
+.trash{left:0;border-radius:12px 0 0 12px;background:#d32f2f}
+.swr{right:0;border-radius:0 12px 12px 0;background:#5c6b7a}
+.swr.rip{background:#2e7d32}
+.trash svg,.swr svg{width:28px;height:28px}
+.swhint{text-align:center;margin-top:4px}
+/* filtri colorati in pastello */
+.chips [data-f="miei"]{background:color-mix(in srgb,var(--good) 14%,var(--card));border-color:color-mix(in srgb,var(--good) 45%,var(--line))}
+.chips [data-f="Da valutare"]{background:color-mix(in srgb,var(--acc) 12%,var(--card));border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.chips [data-f="In valutazione"]{background:color-mix(in srgb,var(--warn) 14%,var(--card));border-color:color-mix(in srgb,var(--warn) 45%,var(--line))}
+.chips [data-f="Ritirata"]{background:color-mix(in srgb,var(--ok) 13%,var(--card));border-color:color-mix(in srgb,var(--ok) 42%,var(--line))}
+.chips [data-f="miei"][aria-pressed=true]{background:var(--good);border-color:var(--good);color:var(--card)}
+.chips [data-f="Da valutare"][aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--card)}
+.chips [data-f="In valutazione"][aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:var(--card)}
+.chips [data-f="Ritirata"][aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--card)}
+/* finestra di conferma */
+dialog.ask{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:20px;width:min(420px,92vw);box-shadow:0 20px 50px rgba(0,0,0,.4)}
+dialog.ask::backdrop{background:rgba(0,0,0,.5)}
+dialog.ask h3{font-size:26px;margin-bottom:8px}
+dialog.ask p{color:var(--mut);margin-bottom:18px}
+dialog.ask .row{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+dialog.ask .yes{background:var(--ink);color:var(--card);border-color:var(--ink);font-weight:600}
+dialog.ask .yes.red{background:#d32f2f;border-color:#d32f2f;color:#fff}
+.arch-meta{font-size:13px;color:var(--mut)}
+.toast.bad{background:var(--acc)}
+
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr)}.crow{grid-template-columns:minmax(0,1fr)}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}.item{grid-template-columns:78px minmax(0,1fr)}.stat b{font-size:28px}.mrow{grid-template-columns:auto minmax(0,1fr)}.mbtn{grid-column:1/-1;justify-content:flex-start}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important}}
+</style>
+
+<link rel="stylesheet" href="app.css">
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="shim.js"></script>
+<script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</head>
+<body>
+<div id="login" hidden>
+  <form onsubmit="return false">
+    <svg class='lg' aria-hidden='true' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30.5' fill='none' stroke='currentColor' stroke-width='2'/><path class='la' d='M10.3 21.9A24 24 0 0 1 52.8 20M53.7 42.1A24 24 0 0 1 11.2 44' fill='none' stroke-width='3.2' stroke-linecap='round'/><path class='lf la' d='M55.9 17 48.7 21.2 55.1 23.9zM8.1 47 15.3 42.8 8.9 40.1z' stroke-width='1' stroke-linejoin='round'/><g transform="translate(32 32) scale(1.08) translate(-32 -33.75)"><g fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='22.5' cy='38' r='5.5'/><circle cx='41.5' cy='38' r='5.5'/><path d='M22.5 38l5.5-6.5h8l5.5 6.5M18.5 29.5H28c1.6-2.4 4-3.2 7.2-2.4l2.4 1.6M41.5 38l-4-13M35 24h5'/></g><rect x='28.5' y='32.5' width='7' height='4' rx='1' fill='currentColor'/></g></svg>
+    <h1>Ritiro moto usato</h1>
+    <p class="login-txt">Entra con il tuo account Google. Lo fai una volta sola: poi l'app si apre direttamente.</p>
+    <button type="button" id="loginGoogle">Accedi con Google</button>
+    <p id="loginMsg" aria-live="polite"></p>
+  </form>
+</div>
+
+<div id="app"></div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<dialog class="ask" id="ask" aria-labelledby="askT" aria-describedby="askP"><h3 id="askT"></h3><p id="askP"></p><div class="row"><button id="askNo">No</button><button id="askYes" class="yes">Sì</button></div></dialog>
+
+
+<script type="text/plain" id="main-js">
+(function(){
+const $ = id => document.getElementById(id);
+const esc = t => String(t == null ? "" : t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const DOCS = ["Libretto di circolazione","Certificato di proprietà","Libretto tagliandi","Doppie chiavi","Manuale d'uso","Fatture di manutenzione"];
+const CHECKS = ["Gomma anteriore","Gomma posteriore","Freni","Kit catena","Batteria","Luci e frecce","Strumentazione","Perdite d'olio","Carene e plastiche","Serbatoio","Sella","Scarico","Leve e specchietti","Forcella e ammortizzatori"];
+const LV = [["b","Buono"],["r","Da rivedere"],["d","Danneggiato"]];
+const SHOTS = ["Lato sinistro","Lato destro","Davanti","Dietro","Cruscotto con km","Serbatoio","Gomme","Scarico","Numero di telaio","Dettaglio danni"];
+/* Marche e modelli più diffusi (si può sempre scrivere a mano) */
+const MOTO = {
+  // le prime quattro sono quelle che compaiono in cima all'elenco
+  "Triumph": ["Trident 660","Tiger Sport 660","Tiger Sport 800","Tiger 850 Sport","Tiger 900","Tiger 900 GT","Tiger 900 GT Low","Tiger 900 GT Pro","Tiger 900 Rally","Tiger 900 Rally Pro","Tiger 1200 GT","Tiger 1200 GT Pro","Tiger 1200 GT Explorer","Tiger 1200 Rally Pro","Tiger 1200 Rally Explorer","Tiger 800","Tiger 800 XR","Tiger 800 XRx","Tiger 800 XRt","Tiger 800 XC","Tiger 800 XCx","Tiger 800 XCa","Tiger Explorer 1200","Tiger Explorer XC","Tiger 1050","Tiger Sport 1050","Tiger 955i","Street Triple 765 R","Street Triple 765 RS","Street Triple 765 Moto2 Edition","Street Triple 660 S","Street Triple S","Street Triple R","Street Triple RS","Street Triple RX","Street Triple 675","Speed Triple 1200 RS","Speed Triple 1200 RR","Speed Triple 1050","Speed Triple S","Speed Triple R","Speed Triple RS","Speed Triple 955i","Speed Twin 900","Speed Twin 1200","Speed Twin 1200 RS","Speed Twin (2019-2020)","Street Twin","Street Cup","Bonneville","Bonneville SE","Bonneville T100","Bonneville T100 Black","Bonneville T120","Bonneville T120 Black","Bonneville Bobber","Bonneville Bobber Black","Bonneville Speedmaster","Speedmaster (fino al 2017)","America","Thruxton 900","Thruxton 1200","Thruxton R","Thruxton RS","Thruxton 400","Scrambler 900","Scrambler 865 (fino al 2016)","Street Scrambler","Scrambler 1200 X","Scrambler 1200 XC","Scrambler 1200 XE","Scrambler 400 X","Speed 400","Rocket 3 R","Rocket 3 GT","Rocket 3 Storm R","Rocket 3 Storm GT","Rocket III","Rocket III Roadster","Rocket III Touring","Daytona 660","Daytona 675","Daytona 675 R","Daytona Moto2 765","Daytona 600","Daytona 650","Daytona 955i","Sprint ST 1050","Sprint GT","Sprint RS","Trophy SE","Thunderbird 1600","Thunderbird 1700","Thunderbird Storm","Thunderbird LT","Thunderbird Commander"],
+  "MV Agusta": ["Brutale 675","Brutale 800","Brutale 800 RR","Brutale 800 RS","Brutale 800 Rosso","Brutale 910","Brutale 920","Brutale 990 R","Brutale 1078 RR","Brutale 1090","Brutale 1090 R","Brutale 1090 RR","Brutale 1000 RR","Brutale 1000 RS","Brutale 1000 Serie Oro","Rush 1000","Dragster 800","Dragster 800 RR","Dragster 800 RC","Dragster 800 RR SCS","Dragster 800 Rosso","F3 675","F3 800","F3 RR","F3 RC","F3 Rosso","F4","F4 R","F4 RR","F4 RC","F4 1000","F4 750","Turismo Veloce 800","Turismo Veloce Lusso","Turismo Veloce Lusso SCS","Turismo Veloce RC","Turismo Veloce Rosso","Rivale 800","Stradale 800","Superveloce 800","Superveloce S","Superveloce 1000 Serie Oro","Enduro Veloce","Lucky Explorer 9.5"],
+  "KTM": ["125 Duke","200 Duke","250 Duke","390 Duke","690 Duke","690 Duke R","790 Duke","890 Duke","890 Duke R","890 Duke GP","990 Duke","990 Super Duke","990 Super Duke R","1290 Super Duke R","1290 Super Duke R Evo","1290 Super Duke RR","1290 Super Duke GT","1390 Super Duke R","1390 Super Duke R Evo","250 Adventure","390 Adventure","390 Adventure R","390 SMC R","390 Enduro R","690 Enduro R","690 SMC R","790 Adventure","790 Adventure R","890 Adventure","890 Adventure R","890 SMT","950 Adventure","950 Supermoto","990 Adventure","990 Adventure R","990 Supermoto","990 SMT","1050 Adventure","1090 Adventure","1090 Adventure R","1190 Adventure","1190 Adventure R","1290 Super Adventure S","1290 Super Adventure R","1290 Super Adventure T","1390 Super Adventure S","RC 125","RC 390","RC 8C","1190 RC8","1190 RC8 R","250 EXC","300 EXC","350 EXC-F","450 EXC-F","500 EXC-F"],
+  "Royal Enfield": ["Interceptor 650","Interceptor Bear 650","Continental GT 650","Continental GT 535","Super Meteor 650","Shotgun 650","Classic 650","Himalayan 450","Himalayan 411","Scram 411","Scram 440","Guerrilla 450","Classic 350","Classic 500","Meteor 350","Hunter 350","Bullet 350","Bullet 500","Thunderbird 350","Thunderbird 500"],
+  "Yamaha": ["MT-125","MT-03","MT-07","MT-07 Y-AMT","MT-09","MT-09 SP","MT-09 Y-AMT","MT-10","MT-10 SP","MT-01","XSR125","XSR700","XSR900","XSR900 GP","Tracer 700","Tracer 7","Tracer 7 GT","Tracer 900","Tracer 900 GT","Tracer 9","Tracer 9 GT","Tracer 9 GT+","MT-09 Tracer","Ténéré 700","Ténéré 700 Rally","Ténéré 700 World Raid","XT 660 R","XT 660 X","XT 660 Z Ténéré","XT 1200 Z Super Ténéré","TDM 850","TDM 900","FZ1","FZ1 Fazer","FZ6","FZ6 Fazer","FZ8","Fazer 8","XJ6","XJ6 Diversion","XJ6 Diversion F","YZF-R125","YZF-R3","YZF-R6","YZF-R7","YZF-R9","YZF-R1","YZF-R1M","FJR 1300","XV 950 Bolt","XVS 650 Drag Star","XVS 1100 Drag Star","XVS 1300 Midnight Star","V-Max","SR 400","SCR950","Niken","Niken GT","TMAX 500","TMAX 530","TMAX 560","TMAX Tech Max","XMAX 125","XMAX 250","XMAX 300","XMAX 400","NMAX 125","NMAX 155","Tricity 125","Tricity 300","Majesty 400","WR 250 R","WR 125 R"],
+  "Honda": ["CB125R","CB300R","CB500F","CB500 Hornet","CB500X","NX500","CBR500R","CB650F","CB650R","CBR650F","CBR650R","CB750 Hornet","Hornet 600","CB600F Hornet","Hornet 900","CB1000R","CB1000 Hornet","CB1100","CB1300","CBF500","CBF600","CBF1000","CBR125R","CBR250R","CBR600F","CBR600RR","CBR900RR Fireblade","CBR1000RR Fireblade","CBR1000RR-R Fireblade","VFR750F","VFR800F","VFR800X Crossrunner","VFR1200F","VFR1200X Crosstourer","Africa Twin CRF1000L","Africa Twin CRF1100L","Africa Twin Adventure Sports","XRV750 Africa Twin","XL650V Transalp","XL700V Transalp","XL750 Transalp","XL1000V Varadero","NC700X","NC750X","NC750S","Integra 700","Integra 750","NT1100","X-ADV","Forza 125","Forza 300","Forza 350","Forza 750","SH 125","SH 150","SH 300","SH 350","PCX 125","ADV 350","SW-T 400","SW-T 600","Silver Wing 600","Deauville 700","Rebel 300","Rebel 500","Rebel 1100","Shadow 750","Gold Wing","Gold Wing Tour","CRF250L","CRF300L","CRF300 Rally","MSX125 Grom","Monkey 125","Dax 125"],
+  "Kawasaki": ["Z125","Z300","Z400","Z500","Z650","Z650RS","Z750","Z750R","Z800","Z900","Z900RS","Z900RS Cafe","Z1000","Z1000SX","Z H2","Z H2 SE","Ninja 125","Ninja 250","Ninja 300","Ninja 400","Ninja 500","Ninja 650","ER-6n","ER-6f","Ninja ZX-4RR","Ninja ZX-6R","Ninja ZX-6R 636","Ninja ZX-10R","Ninja ZX-10RR","Ninja ZX-12R","Ninja ZX-14R","ZZR 1400","Ninja 1000SX","Ninja H2","Ninja H2 SX","Ninja H2 SX SE","Versys 300","Versys 650","Versys 1000","Versys 1000 SE","Versys 1100","Vulcan S","Vulcan 900","VN 1700","VN 2000","Eliminator 500","W800","KLR 650","KLX 230","KLX 300"],
+  "BMW": ["R 1300 GS","R 1300 GS Adventure","R 1250 GS","R 1250 GS Adventure","R 1200 GS","R 1200 GS Adventure","R 1150 GS","R 1150 GS Adventure","F 900 GS","F 900 GS Adventure","F 850 GS","F 850 GS Adventure","F 800 GS","F 800 GS Adventure","F 750 GS","F 700 GS","F 650 GS","G 650 GS","G 310 GS","G 310 R","G 310 RR","F 800 R","F 800 GT","F 800 ST","F 900 R","F 900 XR","S 1000 R","S 1000 RR","S 1000 XR","M 1000 R","M 1000 RR","M 1000 XR","R 1300 R","R 1300 RS","R 1300 RT","R 1250 R","R 1250 RS","R 1250 RT","R 1200 R","R 1200 RS","R 1200 RT","R nineT","R nineT Pure","R nineT Scrambler","R nineT Racer","R nineT Urban G/S","R 12","R 12 nineT","R 18","R 18 Classic","R 18 B","R 18 Transcontinental","K 1600 GT","K 1600 GTL","K 1600 B","K 1300 R","K 1300 S","K 1200 R","C 400 X","C 400 GT","C 650 GT","C 650 Sport","CE 04","CE 02"],
+  "Ducati": ["Monster","Monster SP","Monster+","Monster 696","Monster 796","Monster 797","Monster 821","Monster 1100","Monster 1100 EVO","Monster 1200","Monster 1200 S","Monster 1200 R","Monster 937","Scrambler Icon","Scrambler Icon Dark","Scrambler Full Throttle","Scrambler Nightshift","Scrambler Café Racer","Scrambler Desert Sled","Scrambler Classic","Scrambler Sixty2","Scrambler 1100","Scrambler 1100 Sport","Scrambler 1100 Pro","Scrambler 1100 Tribute","Multistrada 950","Multistrada 950 S","Multistrada 1200","Multistrada 1200 S","Multistrada 1200 Enduro","Multistrada 1260","Multistrada 1260 S","Multistrada 1260 Enduro","Multistrada V2","Multistrada V2 S","Multistrada V4","Multistrada V4 S","Multistrada V4 Rally","Multistrada V4 Pikes Peak","DesertX","DesertX Rally","DesertX Discovery","Hypermotard 796","Hypermotard 821","Hypermotard 939","Hypermotard 939 SP","Hypermotard 950","Hypermotard 950 SP","Hypermotard 698 Mono","Hyperstrada","SuperSport","SuperSport S","SuperSport 950","SuperSport 950 S","Panigale 899","Panigale 959","Panigale 1199","Panigale 1299","Panigale V2","Panigale V4","Panigale V4 S","Panigale V4 R","Streetfighter 848","Streetfighter 1098","Streetfighter V2","Streetfighter V4","Streetfighter V4 S","Diavel","Diavel Carbon","Diavel 1260","Diavel 1260 S","Diavel V4","XDiavel","XDiavel S","848","1098","1198","999","749","ST2","ST3","ST4"],
+  "Suzuki": ["GSX-S125","GSX-R125","SV650","SV650X","SV 1000","Gladius 650","GSR 600","GSR 750","GSX-S750","GSX-S950","GSX-S1000","GSX-S1000F","GSX-S1000GT","GSX-S1000GX","GSX-8S","GSX-8R","Katana","GSX-R600","GSX-R750","GSX-R1000","GSX-R1000R","Hayabusa","B-King","Bandit 600","Bandit 650","Bandit 650 S","Bandit 1200","Bandit 1250","Bandit 1250 S","GSX 650F","GSX 1250 FA","V-Strom 250","V-Strom 650","V-Strom 650 XT","V-Strom 800DE","V-Strom 800RE","V-Strom 1000","V-Strom 1000 XT","V-Strom 1050","V-Strom 1050 XT","V-Strom 1050 DE","DR-Z 400 SM","DR-Z 400 E","Intruder M800","Intruder C800","Intruder M1800R","Burgman 125","Burgman 200","Burgman 400","Burgman 650","Address 125"],
+  "Aprilia": ["RS 125","RS 250","RS 457","RS 660","RSV4","RSV4 Factory","RSV4 RR","RSV4 1100","RSV 1000 R","RSV Mille","Tuono 125","Tuono 457","Tuono 660","Tuono 660 Factory","Tuono V4","Tuono V4 Factory","Tuono V4 1100 RR","Tuono 1000 R","Tuareg 660","Shiver 750","Shiver 900","Dorsoduro 750","Dorsoduro 900","Dorsoduro 1200","Caponord 1200","ETV 1000 Caponord","Mana 850","Pegaso 650","SX 125","RX 125","SR GT 125","SR GT 200","SXR 160","Scarabeo 125","Scarabeo 200","Atlantic 250"],
+  "Moto Guzzi": ["V7","V7 II","V7 III","V7 Stone","V7 Special","V7 Sport","V7 Racer","V7 850","V85 TT","V85 TT Travel","V100 Mandello","V100 Mandello S","Stelvio","Stelvio 1200 NTX","V9 Bobber","V9 Roamer","Griso 850","Griso 1100","Griso 1200 8V","Breva 750","Breva 850","Breva 1100","Breva 1200","Norge 1200","California 1400","California Vintage","Eldorado","Audace","MGX-21","Bellagio","Nevada 750","Le Mans"],
+  "Harley-Davidson": ["Iron 883","Sportster 883","Iron 1200","Sportster 1200 Custom","Sportster 1200 Roadster","Forty-Eight","Seventy-Two","Sportster S","Nightster","Nightster Special","Street 750","Street Rod","Street Bob","Fat Bob","Fat Boy","Low Rider","Low Rider S","Low Rider ST","Breakout","Heritage Classic","Softail Standard","Softail Slim","Softail Deluxe","Sport Glide","Dyna Street Bob","Dyna Wide Glide","Dyna Fat Bob","Dyna Super Glide","V-Rod","Night Rod","V-Rod Muscle","Street Glide","Street Glide Special","Road Glide","Road Glide Special","Road King","Road King Special","Electra Glide","Ultra Limited","CVO Street Glide","CVO Road Glide","Pan America 1250","Pan America 1250 Special","X 350","X 500","LiveWire"],
+  "Husqvarna": ["Svartpilen 125","Svartpilen 401","Svartpilen 701","Svartpilen 801","Vitpilen 125","Vitpilen 401","Vitpilen 701","Vitpilen 801","Norden 901","Norden 901 Expedition","701 Enduro","701 Supermoto","Nuda 900","TE 300","FE 350","FE 501"],
+  "Benelli": ["TRK 251","TRK 502","TRK 502 X","TRK 702","TRK 702 X","TRK 800","Leoncino 125","Leoncino 250","Leoncino 500","Leoncino 500 Trail","Leoncino 800","Leoncino 800 Trail","752 S","BN 125","BN 251","BN 302","TNT 125","TNT 600","TNT 899","TNT 1130","Tornado 900","Imperiale 400","502C"],
+  "Indian": ["Scout","Scout Sixty","Scout Bobber","Scout Rogue","Sport Scout","FTR 1200","FTR","FTR S","FTR Rally","Chief","Chief Dark Horse","Chief Bobber","Super Chief","Chieftain","Roadmaster","Springfield","Challenger","Pursuit"],
+  "Moto Morini": ["X-Cape 650","X-Cape 1200","Seiemmezzo STR","Seiemmezzo SCR","Corsaro 1200","Granpasso 1200","Scrambler 1200","Calibro 700"],
+  "Fantic": ["Caballero 125","Caballero 500","Caballero 700","Scrambler 500","Rally 500","Flat Track 500","Stealth 125","XEF 125","XEF 250","XMF 125"],
+  "Bimota": ["KB4","KB4 RC","Tesi H2","Tera","DB7"],
+  "Norton": ["Commando 961","V4SV","V4CR","Dominator"],
+  "Brixton": ["Crossfire 500","Crossfire 500 X","Cromwell 1200","Cromwell 125","Felsberg 125","Felsberg 250"],
+  "SWM": ["Superdual 600","Gran Milano 440","Ace of Spades 500","Six Days 500"],
+  "Mondial": ["HPS 125","HPS 300","Sport Classic 125","Piega 125"],
+  "Mash": ["Five Hundred","Seventy","X-Ride 650","Black Seven 125"],
+  "Keeway": ["RKF 125","K-Light 125","V302C","Superlight 125"],
+  "QJ Motor": ["SRK 600","SRK 700","SRK 800","SRV 550","SRT 550","SRT 800","SRT 800 X"],
+  "Kove": ["800X Rally","800X Pro","450 Rally"],
+  "CFMoto": ["125NK","300NK","450NK","650NK","800NK","700CL-X","700CL-X Sport","450CL-C","300SR","450SR","650GT","450MT","700MT","800MT","800MT Explore","1250TR-G"],
+  "Voge": ["300R","300AC","300Rally","500R","500DS","525DSX","525ACX","650DS","650DSX","900DSX","SR4 Max"],
+  "Zontes": ["125 U","350T","350X","350R","350GK","350D","703F","703RR"],
+  "Zero": ["SR/F","SR/S","SR","S","DSR","DSR/X","FX"],
+  "Piaggio": ["Beverly 125","Beverly 300","Beverly 350","Beverly 400","Beverly 500","MP3 300","MP3 400","MP3 500","MP3 530","Liberty 125","Medley 125","Medley 150","X10","X9","X-Evo","Carnaby 300"],
+  "Vespa": ["Primavera 50","Primavera 125","Sprint 50","Sprint 125","LX 125","ET4 125","GTS 125","GTS 250","GTS 300","GTS Super 300","GTV 300","Sei Giorni","946","PX 125","PX 150","Elettrica"],
+  "Kymco": ["AK 550","Agility 125","People S 125","People S 300","X-Town 125","X-Town 300","Xciting 400","Xciting S 400","DT X360","Downtown 125","Downtown 300","Like 125","Super Dink 125"],
+  "SYM": ["Maxsym TL 500","Maxsym TL 508","Joymax Z 125","Joymax Z 300","Symphony 125","Cruisym 125","Cruisym 300","Jet 14","HD 300","ADX 125"],
+  "Peugeot": ["Metropolis 400","Pulsion 125","Tweet 125","Django 125","XP400"]
+};
+const BRANDS = Object.keys(MOTO);
+const nrm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const flat = s => nrm(s).replace(/[^a-z0-9]/g, "");
+// 1 = inizia così, 2 = una parola inizia così, 3 = lo contiene (solo modelli, da 3 caratteri)
+function score(name, q, inside){
+  const fq = flat(q); if (!fq) return 0;
+  const fn = flat(name);
+  if (fn.startsWith(fq)) return 1;
+  if (nrm(name).split(/[\s\-\/]+/).some(w => flat(w).startsWith(fq))) return 2;
+  if (inside && fq.length >= 3 && fn.includes(fq)) return 3;
+  return 0;
+}
+const brandOf = m => BRANDS.find(b => nrm(b) === nrm(m)) || "";
+function suggest(kind, d){
+  const q = kind === "marca" ? d.marca : d.modello;
+  if (kind === "marca") {
+    if (!q.trim()) return BRANDS.map(b => ({v:b}));
+    return BRANDS.map((b,i) => ({v:b, s:score(b,q), i})).filter(x => x.s).sort((a,b) => a.s - b.s || a.i - b.i).slice(0,8);
+  }
+  const b = brandOf(d.marca);
+  const pool = b ? MOTO[b].map(m => ({v:m, b})) : BRANDS.flatMap(x => MOTO[x].map(m => ({v:m, b:x})));
+  if (!q.trim()) return b ? pool : [];
+  return pool.map((x,i) => Object.assign(x, {s:score(x.v, q, true), i})).filter(x => x.s).sort((a,c) => a.s - c.s || a.i - c.i).slice(0, b ? 60 : 20);
+}
+
+const STATI = ["Da valutare","In valutazione","Ritirata"];
+const STC = {"Da valutare":"n", "In valutazione":"v", "Ritirata":"r"};
+const FIELDS = [["marca","Marca"],["modello","Modello"],["anno","Anno di immatricolazione","numeric"],["km","Chilometri","numeric"],["targa","Targa"],["telaio","Numero di telaio"]];
+const CFIELDS = [["cliente","Nome e cognome","text","name"],["tel","Cellulare o telefono","tel","tel"],["email","Email (facoltativa)","email","email"]];
+const emptyDraft = () => ({marca:"",modello:"",anno:"",km:"",targa:"",telaio:"",cliente:"",tel:"",email:"",docs:[],chk:{},dif:"",cop:null});
+const telNum = t => String(t || "").replace(/[^\d+]/g, "");
+const waNum = t => { let n = telNum(t).replace(/^\+/, "").replace(/^00/, ""); if (n.length === 10 && n[0] === "3") n = "39" + n; return n; };
+
+/* Logo dell'app (disegno originale): cerchio, due frecce = permuta, moto al centro */
+const LOGO = `<svg class='lg' aria-hidden='true' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30.5' fill='none' stroke='currentColor' stroke-width='2'/><path class='la' d='M10.3 21.9A24 24 0 0 1 52.8 20M53.7 42.1A24 24 0 0 1 11.2 44' fill='none' stroke-width='3.2' stroke-linecap='round'/><path class='lf la' d='M55.9 17 48.7 21.2 55.1 23.9zM8.1 47 15.3 42.8 8.9 40.1z' stroke-width='1' stroke-linejoin='round'/><g transform="translate(32 32) scale(1.08) translate(-32 -33.75)"><g fill='none' stroke='currentColor' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'><circle cx='22.5' cy='38' r='5.5'/><circle cx='41.5' cy='38' r='5.5'/><path d='M22.5 38l5.5-6.5h8l5.5 6.5M18.5 29.5H28c1.6-2.4 4-3.2 7.2-2.4l2.4 1.6M41.5 38l-4-13M35 24h5'/></g><rect x='28.5' y='32.5' width='7' height='4' rx='1' fill='currentColor'/></g></svg>`;
+
+/* Stato dell'app */
+let S = {phase:"loading", view:"list", filter:"tutti", q:"", qa:"", from:"list", sel:null, draft:emptyDraft(), busy:"", armed:null, err:"", swOpen:null};
+let photos = SHOTS.map(() => null);
+let db = null, user = null, assets = null, D = null, listening = false;
+let ME = "", OWNER = false, CANWRITE = null;
+let R = {};                       // ritiri: id -> dati
+let CFG = {capi:[], bloccati:[]}; // squadra: chi è capo, chi è bloccato
+let NAMES = {};                   // id -> nome (solo in memoria, mai salvato)
+let TEAM = null;                  // persone che hanno accesso alla pagina
+let loaded = {rit:false, cfg:false};
+
+const isCapo = () => OWNER || CFG.capi.includes(ME);
+const isBlocked = () => !OWNER && CFG.bloccati.includes(ME);
+const nameOf = id => (id === ME ? (NAMES[id] || "Tu") : (NAMES[id] || "Qualcuno"));
+
+/* Icone */
+const icon = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${p}"/></svg>`;
+const IC = {
+  list:"M4 5h16v2H4zm0 6h16v2H4zm0 6h16v2H4z",
+  plus:"M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z",
+  user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5Z",
+  moon:"M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z",
+  sun:"M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10ZM11 1h2v3h-2zm0 19h2v3h-2zM1 11h3v2H1zm19 0h3v2h-3zM4.2 2.8l2.1 2.1-1.4 1.4-2.1-2.1zm13.5 13.5 2.1 2.1-1.4 1.4-2.1-2.1zM2.8 19.8l2.1-2.1 1.4 1.4-2.1 2.1zM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1z",
+  moto:"M5 18a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm14 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM9 9h4l2 3h2l-2-5h2V5h-4v2h.5l.8 2H9Z",
+  star:"M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z",
+  archive:"M3 4h18v5H3V4Zm1 6h16v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-9Zm5 2v2h6v-2H9Z",
+  restore:"M13 3a9 9 0 1 1-8.95 10h2.02A7 7 0 1 0 13 5a6.98 6.98 0 0 0-4.95 2.05L10 9H4V3l2.64 2.64A8.96 8.96 0 0 1 13 3Zm-1 5h2v4.6l3.2 1.9-1 1.7L12 13.7V8Z",
+  trash:"M9 3h6l1 1h4v2H4V4h4l1-1ZM5 8h14l-1.1 12.1A2 2 0 0 1 15.9 22H8.1a2 2 0 0 1-2-1.9L5 8Zm4.2 3v8h1.6v-8H9.2Zm4 0v8h1.6v-8h-1.6Z",
+  cam:"M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9Zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z",
+  img:"M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v9.6l4-4 3 3 5-5 4 4V6H4Zm4.5 1a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z",
+  mic:"M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2Z"
+};
+
+/* Tema */
+let theme = null;
+try { theme = localStorage.getItem("ritiro-usato-tema"); } catch (e) {}
+// il tema lo decide solo il pulsante (o, la prima volta, l'impostazione del telefono)
+function isDark(){
+  if (theme === "dark") return true; if (theme === "light") return false;
+  return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function applyTheme(){
+  const dark = isDark(), h = document.documentElement;
+  h.classList.toggle("scuro", dark); h.classList.toggle("chiaro", !dark);
+}
+if (window.matchMedia) { try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (!theme) { applyTheme(); if (S.phase === "ok") render(); } }); } catch (e) {} }
+applyTheme();
+
+/* Utilità */
+const initials = n => String(n || "?").trim().slice(0,1).toUpperCase();
+const kmTxt = k => { const n = +String(k || "").replace(/[.\s]/g,""); return k && !isNaN(n) ? n.toLocaleString("it-IT") + " km" : (k || ""); };
+// FB = versione per telefono (Firebase): le foto arrivano dal database, non da claude.ai
+const FB = window.FB_APP || null;
+const blob = id => FB ? FB.fotoUrl(id) : "/_blob/" + encodeURIComponent(id);
+function quando(iso){
+  const d = new Date(iso); if (isNaN(d)) return "";
+  const now = new Date();
+  const t = d.toLocaleTimeString("it-IT", {hour:"2-digit", minute:"2-digit"});
+  const a = new Date(now.getFullYear(), now.getMonth(), now.getDate()), b = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const diff = Math.round((a - b) / 864e5);
+  const g = diff === 0 ? "Oggi" : diff === 1 ? "Ieri" : d.toLocaleDateString("it-IT", {day:"numeric", month:"short", year: d.getFullYear() === now.getFullYear() ? undefined : "numeric"});
+  return g + " alle " + t;
+}
+let toastT = null;
+function toast(msg, bad){
+  const el = $("toast"); el.className = "toast" + (bad ? " bad" : ""); el.textContent = msg; el.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, bad ? 8000 : 4000);
+}
+function toastUndo(msg, ms, undo){
+  const el = $("toast"); el.className = "toast"; el.textContent = "";
+  const s = document.createElement("span"); s.textContent = msg;
+  const b = document.createElement("button"); b.className = "undo"; b.textContent = "Annulla";
+  b.onclick = () => { el.hidden = true; clearTimeout(toastT); undo(); };
+  el.append(s, b); el.hidden = false;
+  clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms);
+}
+function resize(file, max, q){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => b ? res(b) : rej(new Error("Foto non leggibile.")), "image/jpeg", q);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Questa immagine non si riesce a leggere.")); };
+    img.src = url;
+  });
+}
+async function loadNames(ids){
+  if (!user || !user.profiles) return;
+  const want = [...new Set(ids.filter(Boolean))];
+  if (!want.length) return;
+  try {
+    const ps = await user.profiles(want) || {};
+    let changed = false;
+    want.forEach(id => { const n = ps[id] && ps[id].name; if (n && NAMES[id] !== n) { NAMES[id] = n; changed = true; } });
+    if (changed) softRender();
+  } catch (e) {}
+}
+
+/* Schermate */
+function viewSplash(){
+  let body;
+  if (S.phase === "loading") body = `<p role="status"><span class="spin" aria-hidden="true"></span>Caricamento…</p>`;
+  else if (S.phase === "slow") body = `<p role="status"><span class="spin" aria-hidden="true"></span>Il collegamento è lento, continuo a provare…</p><p>Controlla di avere internet. L'app si apre da sola appena arrivano i dati.</p>`;
+  else if (S.phase === "blocked") body = `<p>Il tuo accesso all'app è stato tolto da un responsabile.</p><p>Se pensi sia un errore, parlane con Stefano.</p>`;
+  else if (S.phase === "local") body = `<p>Questa è la copia dell'app salvata sul computer: da qui non può leggere né salvare le schede.</p><p>L'app vera, collegata con tutta la squadra, è qui:</p><p><a href="${APP_URL}" target="_blank" rel="noopener" style="color:#eef0f2;font-weight:600">${APP_URL}</a></p>`;
+  else body = `<p>Per usare l'app aprila dal link che ti è stato mandato ed entra con il tuo account, anche con "Continua con Google".</p><p>Se l'hai già fatto, ricarica la pagina.</p>`;
+  return `<div class="splash"><div>${LOGO}<h1>Ritiro moto usato</h1>${body}</div></div>`;
+}
+const allItems = () => Object.entries(R).map(([id, r]) => Object.assign({id}, r));
+const items = () => allItems().filter(i => !i.arch).sort((a,b) => String(b.t).localeCompare(String(a.t)));
+const archived = () => allItems().filter(i => i.arch).sort((a,b) => String(b.archAt || b.t).localeCompare(String(a.archAt || a.t)));
+// cerca ogni parola scritta, in qualsiasi ordine: cliente, marca, modello, targa, telefono, telaio, venditore
+const matchQ = (it, q) => {
+  const words = nrm(q).split(/\s+/).filter(Boolean); if (!words.length) return true;
+  const hay = nrm([it.cliente, it.marca, it.modello, it.targa, it.tel, it.telaio, it.anno, nameOf(it.by)].join(" "));
+  const hayFlat = hay.replace(/[^a-z0-9 ]/g, "");
+  return words.every(w => hay.includes(w) || hayFlat.includes(w.replace(/[^a-z0-9]/g, "")));
+};
+function filtered(){
+  const q = S.q.trim().toLowerCase();
+  return items().filter(it => {
+    if (S.filter === "miei" && it.by !== ME) return false;
+    if (STATI.includes(S.filter) && it.stato !== S.filter) return false;
+    return matchQ(it, q);
+  });
+}
+// la foto di copertina: quella scelta con la stellina, altrimenti la prima
+const coverPhoto = it => { const fs = it.foto || []; return fs.find(x => x.id === it.cop) || fs[0] || null; };
+const coverOf = it => { const f = coverPhoto(it); return f ? `<img src="${blob(f.th || f.id)}" alt="" loading="lazy">` : icon(IC.moto); };
+// nel modulo: il riquadro scelto come copertina, altrimenti la prima foto inserita
+const coverSlot = () => { const c = S.draft.cop; if (c != null && photos[c]) return c; const i = photos.findIndex(Boolean); return i < 0 ? null : i; };
+function listItems(mode){
+  const arch = mode === "arch";
+  const all = arch ? archived() : items();
+  const rows = arch ? all.filter(it => matchQ(it, (S.qa || "").trim().toLowerCase())) : filtered();
+  if (!all.length) return arch ? `<p class="empty">L'archivio è vuoto. Per archiviare una scheda, trascinala verso sinistra nell'elenco dei ritiri.</p>` : `<p class="empty">Ancora nessun ritiro. Tocca <b>Nuovo ritiro</b> per registrare la prima moto.</p>`;
+  if (!rows.length) return `<p class="empty">Nessuna scheda trovata.</p>`;
+  let anyL = false, anyR = false;
+  const html = rows.map(it => {
+    const left = canDel(it), right = canManage(it);   // a destra il cestino, a sinistra Archivia o Ripristina
+    if (left) anyL = true; if (right) anyR = true;
+    const o = S.swOpen && S.swOpen.id === it.id ? S.swOpen.side : "";
+    const name = `${esc(it.marca)} ${esc(it.modello)}`;
+    const hide = on => on ? "" : 'tabindex="-1" aria-hidden="true"';
+    return `<div class="sw${o === "l" ? " open-l" : o === "r" ? " open-r" : ""}" data-id="${esc(it.id)}">
+    ${left ? `<button class="trash" data-act="swdel" data-id="${esc(it.id)}" ${hide(o === "l")} aria-label="Elimina la scheda ${name}">${icon(IC.trash)}<span>Elimina</span></button>` : ""}
+    ${right ? `<button class="swr${arch ? " rip" : ""}" data-act="${arch ? "swrip" : "swarch"}" data-id="${esc(it.id)}" ${hide(o === "r")} aria-label="${arch ? "Ripristina" : "Archivia"} la scheda ${name}">${icon(arch ? IC.restore : IC.archive)}<span>${arch ? "Ripristina" : "Archivia"}</span></button>` : ""}
+    <button class="item st-${STC[it.stato] || "n"}" data-act="open" data-id="${esc(it.id)}">
+      <span class="th">${coverOf(it)}</span>
+      <span>
+        <span class="row1"><h3>${name}</h3><span class="pill ${STC[it.stato] || "n"}">${esc(it.stato || "Da valutare")}</span></span>
+        <span class="meta">${[it.anno, kmTxt(it.km), it.targa, it.cliente].filter(Boolean).map(esc).join(" · ")}</span><br>
+        <span class="meta by"><span class="av sm">${esc(initials(nameOf(it.by)))}</span>Compilata da <b>${esc(nameOf(it.by))}</b> · ${esc(quando(it.t))} · ${(it.foto || []).length} foto</span>
+        ${arch ? `<br><span class="arch-meta">Archiviata${it.archDa ? ` da <b>${esc(nameOf(it.archDa))}</b>` : ""} · ${esc(quando(it.archAt))}</span>` : ""}
+      </span>
+    </button></div>`;
+  }).join("");
+  const verb = arch ? "ripristinarla" : "archiviarla";
+  const tip = anyR && anyL ? `Trascina una scheda verso sinistra per ${verb}, verso destra per eliminarla.`
+    : anyR ? `Trascina una scheda verso sinistra per ${verb}.`
+    : anyL ? "Trascina una scheda verso destra per eliminarla." : "";
+  return html + (tip ? `<p class="small mut swhint">${tip}</p>` : "");
+}
+// chi può eliminare, archiviare e ripristinare: i responsabili qualsiasi scheda, un venditore solo quelle che ha compilato
+const canDel = it => !!db && (isCapo() || (!!ME && it.by === ME));
+const canManage = canDel;
+function readOnlyNote(){
+  return CANWRITE === false ? `<p class="note">Puoi guardare le schede ma non salvarne di nuove: chiedi a un responsabile di farti dare il permesso di modifica.</p>` : "";
+}
+function viewList(){
+  const all = items(), c = k => all.filter(i => (i.stato || "Da valutare") === k).length;
+  const F = [["tutti","Tutti"],["miei","I miei"],["Da valutare","Da valutare"],["In valutazione","In valutazione"],["Ritirata","Ritirate"]];
+  return `${readOnlyNote()}<div class="stats">
+      <div class="stat hot"><b>${c("Da valutare")}</b><span>Da valutare</span></div>
+      <div class="stat"><b>${c("In valutazione")}</b><span>In valutazione</span></div>
+      <div class="stat"><b>${c("Ritirata")}</b><span>Ritirate</span></div>
+    </div>
+    <div class="search">
+      <input id="q" type="search" placeholder="Cerca moto, cliente, targa o venditore" aria-label="Cerca" value="${esc(S.q)}">
+      <div class="chips" role="group" aria-label="Filtri">${F.map(([k,l]) => `<button data-act="filter" data-f="${esc(k)}" aria-pressed="${S.filter === k}">${l}</button>`).join("")}</div>
+    </div>
+    <div class="list" id="list">${listItems()}</div>`;
+}
+function viewArchive(){
+  const n = archived().length;
+  return `<div class="dhead"><h2>Archivio</h2></div>
+    <p class="small mut">Le schede archiviate non compaiono nell'elenco dei ritiri, ma tutta la squadra può vederle qui. Può rimetterle nell'elenco chi le ha compilate, oppure un responsabile.${n ? ` In archivio: <b>${n}</b>.` : ""}</p>
+    <input id="qa" type="search" placeholder="Cerca per cliente, marca o modello" aria-label="Cerca nell'archivio per cliente, marca o modello" value="${esc(S.qa || "")}">
+    <div class="list" id="alist">${listItems("arch")}</div>`;
+}
+
+function viewDetail(){
+  const back = `<button class="back" data-act="back">‹ ${S.from === "arch" ? "Archivio" : "Tutti i ritiri"}</button>`;
+  const it = R[S.sel] ? Object.assign({id:S.sel}, R[S.sel]) : null;
+  if (!it) return back + `<p class="mut">Questa scheda non c'è più: forse è stata eliminata.</p>`;
+  const cov = coverPhoto(it), mng = canManage(it);
+  const foto = cov ? [cov].concat((it.foto || []).filter(p => p !== cov)) : [];   // la copertina per prima
+  const figs = foto.map(p => `<figure><img src="${blob(p.th || p.id)}" alt="${esc(p.label)}" loading="lazy">${p === cov
+      ? `<span class="cvb on">${icon(IC.star)}Copertina</span>`
+      : mng ? `<button class="cvb" data-act="setcover" data-id="${esc(p.id)}" aria-label="Usa questa foto come copertina">${icon(IC.star)}Metti in copertina</button>` : ""}<figcaption><span>${esc(p.label)}</span><a href="${blob(p.id)}" target="_blank" rel="noopener">Originale</a></figcaption></figure>`);
+  const chk = it.chk || {};
+  const groups = [["d","Danneggiato"],["r","Da rivedere"],["b","Buono"]].map(([v,l]) => {
+    const g = CHECKS.filter((c,i) => chk[i] === v);
+    return g.length ? `<div><span class="dot ${v}"></span><span><b>${l}:</b> ${g.map(esc).join(", ")}</span></div>` : "";
+  }).join("");
+  const none = CHECKS.filter((c,i) => !chk[i]);
+  const docs = it.docs || [];
+  const st = it.stato || "Da valutare";
+  return `${back}
+    ${it.arch ? `<p class="note">Questa scheda è in archivio${it.archDa ? `: l'ha archiviata ${esc(nameOf(it.archDa))}` : ""}, ${esc(quando(it.archAt))}.</p>` : ""}
+    <div class="dhead"><span class="pill ${STC[st] || "n"}" style="justify-self:start">${esc(st)}</span><h2>${esc(it.marca)} ${esc(it.modello)}</h2></div>
+    <div class="author"><span class="av">${esc(initials(nameOf(it.by)))}</span><span><span class="small mut">Scheda compilata da</span><br><b>${esc(nameOf(it.by))}</b><br><span class="small mut">${esc(quando(it.t))}</span></span></div>
+    ${figs.length ? `<div class="galw"><div class="gal" id="gal" tabindex="0" aria-label="Foto della moto">${figs.join("")}</div>
+      <div class="galnav"><button data-act="gal" data-d="-1" aria-label="Foto precedente">‹</button><span class="small mut">${figs.length} foto</span><button data-act="gal" data-d="1" aria-label="Foto successiva">›</button></div></div>` : `<p class="mut">Nessuna foto.</p>`}
+    <div class="card"><h3>Cliente</h3>
+      <div class="kv">
+        <div><span>Nome</span><b>${esc(it.cliente || "-")}</b></div>
+        <div><span>Telefono</span><b>${esc(it.tel || "-")}</b></div>
+        <div><span>Email</span><b>${esc(it.email || "-")}</b></div>
+      </div>
+      ${(it.tel || it.email) ? `<div class="actions">
+        ${telNum(it.tel).length >= 6 ? `<a class="btnl primary" href="tel:${esc(telNum(it.tel))}">Chiama</a><a class="btnl" href="https://wa.me/${esc(waNum(it.tel))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
+        ${/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(it.email || "") ? `<a class="btnl" href="mailto:${esc(it.email)}">Email</a>` : ""}
+      </div>` : ""}
+    </div>
+    <div class="card"><h3>Moto</h3>
+      <div class="kv">
+        <div><span>Anno</span><b>${esc(it.anno || "-")}</b></div>
+        <div><span>Chilometri</span><b>${esc(kmTxt(it.km) || "-")}</b></div>
+        <div><span>Targa</span><b>${esc(it.targa || "-")}</b></div>
+        <div><span>Telaio</span><b>${esc(it.telaio || "-")}</b></div>
+      </div>
+      <div class="tags">${DOCS.map((d,i) => `<span class="tag${docs.includes(i) ? "" : " off"}">${esc(d)}</span>`).join("")}</div>
+    </div>
+    <div class="card"><h3>Stato della moto</h3><div class="cl">${groups}${none.length ? `<div><span class="dot x"></span><span><b>Non controllato:</b> ${none.map(esc).join(", ")}</span></div>` : ""}</div></div>
+    <div class="card"><h3>Difetti estetici</h3><p style="white-space:pre-wrap">${esc(it.dif || "Nessuno indicato.")}</p></div>
+    ${isCapo() ? `<div class="card"><h3>Valutazione</h3><p class="small mut">Solo i responsabili possono cambiare lo stato.</p>
+      <div class="seg" role="group" aria-label="Stato del ritiro">${STATI.map(k => `<button data-act="status" data-st="${esc(k)}" aria-pressed="${st === k}">${k}</button>`).join("")}</div></div>` : ""}
+    ${canManage(it) ? `<div class="card"><h3>Gestisci scheda</h3>
+      <div class="actions">
+        ${it.arch ? `<button class="primary" data-act="rip">Ripristina nell'elenco</button>` : `<button data-act="arch">Archivia</button>`}
+        <button class="danger" data-act="del">Elimina scheda</button>
+      </div></div>` : ""}`;
+}
+
+function viewNew(){
+  const d = S.draft, me = nameOf(ME);
+  return `${readOnlyNote()}<div class="dhead"><h2>Nuovo ritiro</h2></div>
+    <div class="author"><span class="av">${esc(initials(me))}</span><span><span class="small mut">In compilazione da</span><br><b>${esc(me)}</b>${isCapo() ? ` <span class="mut">· responsabile</span>` : ""}</span></div>
+    <div class="card"><h3>Cliente</h3><div class="grid">
+      ${CFIELDS.map(([k,l,ty,ac]) => `<label class="f">${l}<input data-k="${k}" type="${ty}" autocomplete="off" value="${esc(d[k])}"></label>`).join("")}
+    </div></div>
+    <div class="card"><h3>Moto</h3><div class="grid">
+      ${FIELDS.map(([k,l,im]) => (k === "marca" || k === "modello")
+        ? `<div class="f ac"><label for="ac_${k}">${l}</label><input id="ac_${k}" data-k="${k}" data-ac="${k}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug_${k}" autocomplete="off" autocapitalize="words" placeholder="${k === "marca" ? "Tocca o scrivi, es. YA" : "Scrivi 2-3 lettere o numeri"}" value="${esc(d[k])}"><ul class="sug" id="sug_${k}" role="listbox" aria-label="${l}" hidden></ul></div>`
+        : `<label class="f">${l}<input data-k="${k}" ${im ? `inputmode="${im}"` : ""} autocomplete="off" value="${esc(d[k])}"></label>`).join("")}
+    </div></div>
+    <div class="card"><h3>Documenti e accessori</h3><div class="chk">${DOCS.map((x,i) => `<button data-act="ddoc" data-i="${i}" aria-pressed="${d.docs.includes(i)}">${esc(x)}</button>`).join("")}</div></div>
+    <div class="card"><h3>Stato della moto</h3><div>${CHECKS.map((c,i) => `<div class="crow"><span>${esc(c)}</span><div class="seg" role="group" aria-label="${esc(c)}">${LV.map(([v,l]) => `<button data-act="dchk" data-i="${i}" data-v="${v}" aria-pressed="${d.chk[i] === v}">${l}</button>`).join("")}</div></div>`).join("")}</div></div>
+    <div class="card"><h3>Difetti estetici</h3>
+      <p class="small mut" id="micHint">${D ? "Tocca Detta e descrivi i difetti a voce, oppure scrivi." : "Per dettare, tocca il microfono sulla tastiera del telefono e parla."}</p>
+      ${D ? `<div class="mic"><button id="mic" data-act="mic" class="${listening ? "on" : ""}">${icon(IC.mic)}<span id="micTxt">${listening ? "Ferma" : "Detta"}</span></button><span class="small mut" id="micState" role="status"></span></div>` : ""}
+      <textarea id="d_dif" aria-label="Difetti estetici">${esc(d.dif)}</textarea>
+      <p class="partial" id="partial" aria-live="polite"></p>
+    </div>
+    <div class="card"><h3>Foto</h3>
+      <p class="small mut">${assets ? "Sotto ogni riquadro: la macchina fotografica scatta, l'immagine sceglie dalla galleria." : "Per caricare le foto serve il permesso di modifica: chiedilo a un responsabile."}</p>
+      <div class="addall"><label class="pb main${assets ? "" : " dis"}">${icon(IC.img)}Aggiungi più foto dalla galleria<input type="file" accept="image/*" multiple data-multi="1" ${assets ? "" : "disabled"}></label><span class="small mut" id="shotCount">${photos.filter(Boolean).length} di ${SHOTS.length}</span></div>
+      <div class="shots" id="shots">${shotsHtml()}</div></div>
+    <div class="actions"><button class="primary" data-act="save" ${S.busy ? "disabled" : ""}>${S.busy ? esc(S.busy) : "Salva ritiro"}</button>${!S.busy && !draftEmpty() ? `<button data-act="reset">Ricomincia</button>` : ""}<span class="err" id="err" role="alert">${esc(S.err)}</span></div>
+    <p class="small mut">Quello che scrivi si salva da solo sul telefono: se l'app si chiude per sbaglio, lo ritrovi qui.</p>`;
+}
+function refreshShots(){
+  const s = $("shots"); if (s) s.innerHTML = shotsHtml();
+  const c = $("shotCount"); if (c) c.textContent = `${photos.filter(Boolean).length} di ${SHOTS.length}`;
+}
+function shotsHtml(){
+  return SHOTS.map((n,i) => {
+    const p = photos[i];
+    const dis = assets ? "" : " dis", off = assets ? "" : "disabled";
+    const isCv = p && i === coverSlot();
+    return `<div class="shot${p ? " has" : ""}${isCv ? " cv" : ""}">
+      ${p ? `<button class="cvb" data-act="cover" data-i="${i}" aria-pressed="${!!isCv}" aria-label="Usa come copertina: ${esc(n)}" title="Copertina">${icon(IC.star)}</button>` : ""}
+      <div class="pic">${p ? `<img src="${esc(p.url)}" alt="${esc(n)}"><span class="lab">${isCv ? "Copertina" : esc(n)}</span>${p.st === "up" ? `<span class="upst"><span class="spin dk" aria-hidden="true"></span>Carico…</span>` : p.st === "err" ? `<span class="upst bad">Non caricata: riprovo al salvataggio</span>` : ""}` : `<span>${esc(n)}</span>`}</div>
+      <div class="sbtn">
+        <label class="pb ico${dis}" title="Scatta">${icon(IC.cam)}<input type="file" accept="image/*" capture="environment" data-shot="${i}" aria-label="Scatta foto: ${esc(n)}" ${off}></label>
+        <label class="pb ico${dis}" title="Galleria">${icon(IC.img)}<input type="file" accept="image/*" data-shot="${i}" aria-label="Scegli dalla galleria: ${esc(n)}" ${off}></label>
+      </div>
+      ${p ? `<button class="rm" data-act="rmshot" data-i="${i}">Togli</button>` : ""}</div>`;
+  }).join("");
+}
+
+function viewAccount(){
+  const me = nameOf(ME), mine = items().filter(i => i.by === ME).length;
+  let team = "";
+  if (isCapo()) {
+    const ids = TEAM ? TEAM.slice() : [];
+    items().forEach(i => { if (i.by && !ids.includes(i.by)) ids.push(i.by); });
+    CFG.capi.concat(CFG.bloccati, CFG.proprietario ? [CFG.proprietario] : []).forEach(id => { if (!ids.includes(id)) ids.push(id); });
+    if (ME && !ids.includes(ME)) ids.unshift(ME);
+    // il proprietario dell'app lo vede solo lui stesso: per gli altri non compare nella squadra
+    if (!OWNER && CFG.proprietario) { const k = ids.indexOf(CFG.proprietario); if (k >= 0) ids.splice(k, 1); }
+    const row = id => {
+      const self = id === ME, capo = CFG.capi.includes(id), blocked = CFG.bloccati.includes(id);
+      const prop = (self && OWNER) || id === CFG.proprietario;
+      let btn = "";
+      if (self) btn = `<span class="small mut">Sei tu</span>`;
+      else if (prop) btn = `<span class="small mut">Proprietario</span>`;
+      else if (blocked) btn = `<button data-act="unblock" data-u="${esc(id)}">Riattiva</button>`;
+      else btn = `<button data-act="capo" data-u="${esc(id)}" data-on="${capo ? "0" : "1"}">${capo ? "Togli responsabile" : "Rendi responsabile"}</button><button class="danger" data-act="block" data-u="${esc(id)}">${S.armed === "bl:" + id ? "Conferma" : "Togli accesso"}</button>`;
+      const role = prop ? "Proprietario" : capo ? "Responsabile" : blocked ? "Accesso tolto" : "Venditore";
+      return `<div class="mrow"><span class="av">${esc(initials(nameOf(id)))}</span><span class="mi"><b>${esc(nameOf(id))}</b><span class="small mut">${role} · ${items().filter(i => i.by === id).length} ritiri</span></span><span class="mbtn">${btn}</span></div>`;
+    };
+    team = `<div class="card"><h3>Squadra</h3>
+        ${TEAM === null ? `<p class="mut small">Carico la squadra…</p>` : ""}
+        <div class="team">${ids.map(row).join("")}</div>
+        <p class="small mut">"Togli accesso" blocca subito la persona nell'app, ma le sue schede restano. ${FB ? "Con «Riattiva» può rientrare." : OWNER ? "Per toglierle anche il link, rimuovila da Condividi." : "Per toglierle anche il link, chi gestisce l'app deve rimuoverla da Condividi."}</p>
+      </div>
+      ${FB ? fbInviteCard() : `<div class="card"><h3>Aggiungere un collaboratore</h3>
+        <ol class="steps">
+${OWNER ? `
+          <li>Apri questa pagina su claude.ai e tocca <b>Condividi</b>, in alto a destra.</li>
+          <li>Scrivi l'email della persona e scegli il permesso di <b>modifica</b>.</li>
+          <li>Manda il link alla persona: lo apre ed entra con il suo account, anche con "Continua con Google".</li>
+          <li>Dopo il primo accesso la trovi qui sopra, nella squadra. Se è un responsabile, tocca <b>Rendi responsabile</b>.</li>` : `
+          <li>Manda l'email Google della persona a chi gestisce l'app: la invita da <b>Condividi</b> su claude.ai, con il permesso di <b>modifica</b>.</li>
+          <li>La persona apre il link che riceve ed entra con il suo account, anche con "Continua con Google".</li>
+          <li>Dopo il primo accesso la trovi qui sopra, nella squadra. Se è un responsabile, tocca <b>Rendi responsabile</b>.</li>`}
+        </ol>
+      </div>`}`;
+  }
+  return `<div class="card profile">
+      <span class="av">${esc(initials(me))}</span>
+      <h2 style="font-size:34px">${esc(me)}</h2>
+      <p class="mut">${OWNER ? "Proprietario dell'app" : isCapo() ? "Responsabile" : "Venditore"} · ${mine} ritiri registrati</p>
+    </div>${team}`;
+}
+
+// versione per telefono: chi può entrare lo decidono i responsabili, scrivendo l'email Google della persona
+function fbInviteCard(){
+  const inv = FB.invitati();
+  const ck = 'style="width:24px;height:24px;min-height:24px;padding:0;accent-color:var(--acc)"';
+  return `<div class="card"><h3>Aggiungere un collaboratore</h3>
+      <p class="small mut">Scrivi il nome e l'email Google della persona, poi mandale il link dell'app: entra con «Accedi con Google».</p>
+      <div class="grid"><label class="f">Nome<input id="inv_n" autocomplete="off" maxlength="40"></label>
+      <label class="f">Email Google<input id="inv_e" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"></label></div>
+      <label class="small" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="inv_c" ${ck}>È un responsabile</label>
+      <button class="primary" data-act="fbinv">Autorizza</button>
+      ${inv.length ? `<div><p class="small mut">Autorizzati, non ancora entrati:</p><div class="team">${inv.map(x => `<div class="mrow"><span class="av">${esc(initials(x.nome || x.email))}</span><span class="mi"><b>${esc(x.nome || x.email)}</b><span class="small mut">${esc(x.email)}${x.admin ? " · Responsabile" : ""}</span></span><span class="mbtn"><button data-act="fbdel" data-k="${esc(x.k)}">Togli</button></span></div>`).join("")}</div></div>` : ""}
+      <p class="small mut">Link dell'app da mandare: <b>${esc(FB.link)}</b></p>
+    </div>`;
+}
+
+function render(){
+  const app = $("app");
+  if (S.phase !== "ok") { app.innerHTML = viewSplash(); return; }
+  if (isBlocked()) { S.phase = "blocked"; app.innerHTML = viewSplash(); return; }
+  const body = S.view === "detail" ? viewDetail() : S.view === "new" ? viewNew() : S.view === "account" ? viewAccount() : S.view === "arch" ? viewArchive() : viewList();
+  const tab = S.view === "detail" ? (S.from || "list") : S.view;
+  const dark = isDark(), me = nameOf(ME);
+  app.innerHTML = `<header class="bar"><div><span class="brand">${LOGO}<h1>Ritiro moto usato</h1></span><span class="right"><button class="tbtn" data-act="theme" aria-pressed="${dark}" aria-label="Tema scuro">${icon(dark ? IC.sun : IC.moon)}${dark ? "Chiaro" : "Scuro"}</button><span class="who"><span class="av">${esc(initials(me))}</span><span class="nm">${esc(me)}</span></span></span></div></header>
+    <main>${body}</main>
+    <nav class="tabs" aria-label="Sezioni"><div>
+      <button data-act="tab" data-v="list" ${tab === "list" ? 'aria-current="page"' : ""}>${icon(IC.list)}Ritiri</button>
+      <button data-act="tab" data-v="new" ${tab === "new" ? 'aria-current="page"' : ""}>${icon(IC.plus)}Nuovo ritiro</button>
+      <button data-act="tab" data-v="arch" ${tab === "arch" ? 'aria-current="page"' : ""}>${icon(IC.archive)}Archivio</button>
+      <button data-act="tab" data-v="account" ${tab === "account" ? 'aria-current="page"' : ""}>${icon(IC.user)}Account</button>
+    </div></nav>`;
+}
+// aggiornamenti che arrivano dagli altri: non ridisegnare il modulo mentre qualcuno scrive
+function softRender(){
+  if (S.phase !== "ok") { render(); return; }
+  if (isBlocked()) { render(); return; }
+  if (S.view === "new") return;
+  if (S.view === "list") { const l = $("list"); if (l && document.activeElement && document.activeElement.id === "q") { l.innerHTML = listItems(); return; } }
+  if (S.view === "arch") { const l = $("alist"); if (l && document.activeElement && document.activeElement.id === "qa") { l.innerHTML = listItems("arch"); return; } }
+  if ($("ask") && $("ask").open) return;   // non ridisegnare mentre c'è una conferma aperta
+  render();
+}
+
+/* Avvio e dati condivisi */
+const APP_URL = "https://claude.ai/artifact/29mYEA8aB6hkVq7ubcJciM";
+const C = window.claude;
+const use = n => (C && typeof C.use === "function") ? Promise.resolve(C.use(n)).catch(() => null) : Promise.resolve(null);
+
+let timer = null, who = false;
+function ready(){
+  if (!(loaded.rit && loaded.cfg && who)) return;
+  clearTimeout(timer);
+  if (S.phase === "loading" || S.phase === "slow") S.phase = "ok";
+  softRender();
+}
+const safe = p => Promise.resolve().then(p).catch(() => null);
+async function start(){
+  // aperta come file dal computer (o nell'anteprima): non c'è collegamento ai dati
+  if (!/^https?:$/.test(location.protocol)) { S.phase = "local"; render(); return; }
+  render();
+  // dopo 10 secondi avvisa che il collegamento è lento, ma continua ad aspettare
+  timer = setTimeout(() => { if (S.phase === "loading") { S.phase = "slow"; render(); } }, 10000);
+  [db, user] = await Promise.all([use("db"), use("user")]);
+  if (FB) FB.onChange(() => { if (S.view === "account" && !(document.activeElement && /^inv_/.test(document.activeElement.id))) render(); });
+  if (!db || !user) { clearTimeout(timer); S.phase = "offline"; render(); return; }
+  // le liste partono subito; chi sei lo chiedo nello stesso momento
+  Promise.all([safe(() => user.id()), safe(() => user.isOwner()), safe(() => user.can("data.write")), use("assets")]).then(([id, own, cw, as]) => {
+    ME = id || ""; OWNER = !!own; CANWRITE = cw; assets = as;
+    who = true; loadNames([ME]); ready();
+    restoreDraft();
+  });
+  db.collection("config").onSnapshot(snap => {
+    const d = snap.docs.find(x => x.id === "squadra");
+    const v = d ? d.data() : {};
+    CFG = {capi: Array.isArray(v.capi) ? v.capi.slice() : [], bloccati: Array.isArray(v.bloccati) ? v.bloccati.slice() : [], proprietario: typeof v.proprietario === "string" ? v.proprietario : ""};
+    CFG.fresh = !(snap.metadata && snap.metadata.fromCache);
+    loaded.cfg = true;
+    loadNames(CFG.capi.concat(CFG.bloccati, CFG.proprietario ? [CFG.proprietario] : []));
+    ready();
+  }, () => { loaded.cfg = true; ready(); });
+  db.collection("ritiri").onSnapshot(snap => {
+    snap.docChanges().forEach(ch => { if (ch.type === "removed") delete R[ch.doc.id]; else R[ch.doc.id] = ch.doc.data(); });
+    loaded.rit = true;
+    loadNames(Object.values(R).map(r => r.by));
+    ready();
+  }, () => { loaded.rit = true; toast("Non riesco a leggere i ritiri: ricarica la pagina.", true); ready(); });
+  use("dictation").then(d => {
+    if (!d) return;
+    D = d;
+    D.onPartial(({text}) => { const p = $("partial"); if (p) p.textContent = text || ""; });
+    D.onFinal(({text}) => {
+      const p = $("partial"); if (p) p.textContent = "";
+      const t = (text || "").trim(); if (!t) return;
+      S.draft.dif = S.draft.dif.trim() ? S.draft.dif.trimEnd() + " " + t : t;
+      const ta = $("d_dif"); if (ta) ta.value = S.draft.dif;
+      saveDraft();
+    });
+    D.onState(({state}) => { listening = state === "listening"; setMic(); });
+    if (S.view === "new") render();
+  });
+}
+async function loadTeam(){
+  if (!user || !user.search) { TEAM = []; return; }
+  try {
+    const hits = await user.search("") || [];
+    TEAM = hits.map(h => h && h.id).filter(Boolean);
+    hits.forEach(h => { if (h && h.id && h.name) NAMES[h.id] = h.name; });
+    await loadNames(TEAM);
+  } catch (e) { TEAM = []; }
+  if (S.view === "account") render();
+}
+async function saveCfg(change){
+  if (S.busy) return;
+  const next = {capi: CFG.capi.slice(), bloccati: CFG.bloccati.slice()};
+  change(next);
+  const prop = OWNER ? ME : CFG.proprietario;
+  if (prop) { next.capi = next.capi.filter(x => x !== prop); next.bloccati = next.bloccati.filter(x => x !== prop); }
+  S.busy = "…"; S.armed = null;
+  try {
+    await db.collection("config").doc("squadra").set({capi: [...new Set(next.capi)], bloccati: [...new Set(next.bloccati)], proprietario: prop || "", agg: new Date().toISOString(), da: ME});
+    toast("Squadra aggiornata.");
+  } catch (e) { toast("Non salvato: controlla di avere il permesso di modifica.", true); }
+  S.busy = ""; if (S.view === "account") render();
+}
+
+/* Bozza: la scheda che stai compilando si salva da sola sul telefono (la vedi solo tu) */
+let draftT = null;
+const DKEY = () => "ritiro-bozza-" + ME;
+function draftEmpty(){
+  const d = S.draft;
+  const any = Object.entries(d).some(([k, v]) => Array.isArray(v) ? v.length : (v && typeof v === "object") ? Object.keys(v).length : String(v || "").trim());
+  return !any && !photos.some(Boolean);
+}
+function draftData(){
+  return {d: JSON.parse(JSON.stringify(S.draft)), p: photos.map((p, i) => p && p.id ? {i, id: p.id, th: p.th || ""} : null).filter(Boolean), t: new Date().toISOString()};
+}
+function saveDraft(){ clearTimeout(draftT); draftT = setTimeout(persistDraft, 700); }
+function persistDraft(){
+  clearTimeout(draftT); draftT = null;
+  if (!ME) return;
+  if (draftEmpty()) { clearDraft(); return; }
+  try { localStorage.setItem(DKEY(), JSON.stringify(draftData())); } catch (e) {}
+}
+function clearDraft(){
+  clearTimeout(draftT); draftT = null;
+  if (!ME) return;
+  try { localStorage.removeItem(DKEY()); } catch (e) {}
+}
+function restoreDraft(){
+  if (!ME) return;
+  let x = null;
+  try { x = JSON.parse(localStorage.getItem(DKEY()) || "null"); } catch (e) {}
+  if (!x || !x.d || !draftEmpty()) return;
+  S.draft = Object.assign(emptyDraft(), JSON.parse(JSON.stringify(x.d)));
+  photos = SHOTS.map(() => null);
+  (x.p || []).forEach(p => { if (p && p.id && p.i >= 0 && p.i < SHOTS.length) photos[p.i] = {id: p.id, th: p.th, url: blob(p.th || p.id), st: "ok"}; });
+  if (draftEmpty()) return;
+  toast("Ho ritrovato la scheda che stavi compilando: è in Nuovo ritiro.");
+  if (S.view === "new") render();
+}
+// se l'app va in secondo piano o si chiude, salva subito
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && draftT) persistDraft(); });
+window.addEventListener("pagehide", () => { if (draftT) persistDraft(); });
+
+/* Foto: si caricano appena scattate, così non si perdono se l'app si chiude */
+function addPhoto(i, file){
+  if (photos[i]) dropPhoto(photos[i]);
+  const p = {file, url: URL.createObjectURL(file), st: "up"};
+  photos[i] = p; refreshShots();
+  p.prom = uploadPhoto(p).then(() => { if (photos[i] === p) { refreshShots(); saveDraft(); } });
+}
+async function uploadPhoto(p){
+  if (!assets) { p.st = "err"; return; }
+  p.st = "up";
+  try {
+    // nella versione per telefono le foto stanno nel database gratuito: un po' più leggere
+    const full = await assets.upload(await resize(p.file, FB ? 1280 : 1600, FB ? 0.75 : 0.82));
+    const th = await assets.upload(await resize(p.file, 520, 0.7));
+    if (p.gone) { assets.delete(full.id).catch(() => {}); assets.delete(th.id).catch(() => {}); return; }
+    p.id = full.id; p.th = th.id; p.st = "ok";
+  } catch (e) { p.st = "err"; }
+}
+function dropPhoto(p){
+  p.gone = true;
+  if (p.url && p.url.startsWith("blob:")) URL.revokeObjectURL(p.url);
+  if (p.id && assets) { Promise.resolve().then(() => assets.delete(p.id)).catch(() => {}); if (p.th) Promise.resolve().then(() => assets.delete(p.th)).catch(() => {}); }
+}
+
+async function save(){
+  if (S.busy) return;
+  const d = S.draft, errEl = $("err");
+  if (!d.marca.trim() || !d.modello.trim()) { S.err = "Indica almeno marca e modello."; errEl.textContent = S.err; return; }
+  if (CANWRITE === false) { S.err = "Non hai il permesso di salvare: chiedilo a un responsabile."; errEl.textContent = S.err; return; }
+  S.err = "";
+  if (D && listening) D.stop().catch(() => {});
+  const foto = [];
+  let failed = 0;
+  try {
+    // aspetta le foto ancora in caricamento; quelle non riuscite le riprova una volta
+    const list = photos.map((p, i) => p ? {i, p} : null).filter(Boolean);
+    if (list.some(x => x.p.st !== "ok")) { S.busy = "Finisco di caricare le foto…"; render(); }
+    for (const x of list) {
+      if (x.p.prom) await x.p.prom;
+      if (x.p.st === "err" && x.p.file) await uploadPhoto(x.p);
+      if (x.p.st === "ok" && x.p.id) foto.push({slot: x.i, label: SHOTS[x.i], id: x.p.id, th: x.p.th});
+      else failed++;
+    }
+    const cs = coverSlot(), cf = foto.find(x => x.slot === cs) || foto[0];
+    S.busy = "Salvo la scheda…"; render();
+    const id = "r" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const doc = {
+      by: ME, t: new Date().toISOString(), stato: "Da valutare",
+      marca: d.marca.trim().slice(0,40), modello: d.modello.trim().slice(0,60), anno: d.anno.trim().slice(0,10), km: d.km.trim().slice(0,12),
+      targa: d.targa.trim().toUpperCase().slice(0,15), telaio: d.telaio.trim().toUpperCase().slice(0,30),
+      cliente: d.cliente.trim().slice(0,80), tel: d.tel.trim().slice(0,30), email: d.email.trim().slice(0,100),
+      docs: d.docs.slice().sort((a,b) => a-b), chk: Object.assign({}, d.chk), dif: d.dif.slice(0,4000), foto
+    };
+    if (cf) doc.cop = cf.id;
+    await db.collection("ritiri").doc(id).set(doc);
+    R[id] = doc;
+    photos.forEach(p => { if (p && p.url && p.url.startsWith("blob:")) URL.revokeObjectURL(p.url); });
+    photos = SHOTS.map(() => null); S.draft = emptyDraft(); S.busy = "";
+    clearDraft();
+    toast(failed ? `Scheda salvata, ma ${failed} foto non sono state caricate.` : "Ritiro salvato.", !!failed);
+    S.sel = id; go("detail");
+  } catch (e) {
+    S.busy = ""; S.err = "Salvataggio non riuscito: controlla la connessione e riprova."; render();
+  }
+}
+
+/* Dettatura */
+function setMic(){
+  const m = $("mic"); if (!m) return;
+  m.classList.toggle("on", listening);
+  const t = $("micTxt"); if (t) t.textContent = listening ? "Ferma" : "Detta";
+  const st = $("micState"); if (st) st.textContent = listening ? "Ti ascolto." : "";
+}
+function toggleMic(){
+  if (!D) return;
+  if (listening) { D.stop().catch(() => {}); return; }
+  D.start().catch(err => {
+    const r = String((err && (err.code || err.message)) || err), st = $("micState");
+    if (st) st.textContent = /not_granted/.test(r) ? "Microfono non permesso: scrivi o usa il microfono della tastiera." : "La dettatura non è partita: riprova.";
+  });
+}
+
+/* Menu con ricerca per Marca e Modello */
+let acSel = -1;
+function openAc(kind){
+  const ul = $("sug_" + kind), inp = $("ac_" + kind); if (!ul || !inp) return;
+  const list = suggest(kind, S.draft), showBrand = kind === "modello" && !brandOf(S.draft.marca);
+  acSel = -1; inp.removeAttribute("aria-activedescendant");
+  if (!list.length) { ul.hidden = true; inp.setAttribute("aria-expanded", "false"); return; }
+  ul.innerHTML = list.map((x,i) => `<li role="option" id="opt_${kind}_${i}" aria-selected="false" data-pick="${kind}" data-v="${esc(x.v)}" data-b="${esc(x.b || "")}">${esc(x.v)}${showBrand ? ` <span class="mut">· ${esc(x.b)}</span>` : ""}</li>`).join("");
+  ul.hidden = false; ul.scrollTop = 0; inp.setAttribute("aria-expanded", "true");
+}
+function closeAc(kind){
+  const ul = $("sug_" + kind), inp = $("ac_" + kind);
+  if (ul) ul.hidden = true;
+  if (inp) { inp.setAttribute("aria-expanded", "false"); inp.removeAttribute("aria-activedescendant"); }
+  acSel = -1;
+}
+function pickAc(kind, v, b){
+  if (kind === "marca") {
+    S.draft.marca = v; $("ac_marca").value = v; closeAc("marca");
+    const mi = $("ac_modello"); if (mi && !S.draft.modello.trim()) { mi.focus(); openAc("modello"); }
+  } else {
+    S.draft.modello = v; $("ac_modello").value = v; closeAc("modello");
+    if (b && !brandOf(S.draft.marca)) { S.draft.marca = b; $("ac_marca").value = b; }
+  }
+  saveDraft();
+}
+document.addEventListener("pointerdown", e => { if (e.target.closest("[data-pick]")) e.preventDefault(); });
+document.addEventListener("click", e => { const li = e.target.closest("[data-pick]"); if (li) pickAc(li.dataset.pick, li.dataset.v, li.dataset.b); });
+document.addEventListener("focusin", e => { const k = e.target.dataset && e.target.dataset.ac; if (k) openAc(k); });
+document.addEventListener("focusout", e => { const k = e.target.dataset && e.target.dataset.ac; if (k) setTimeout(() => { if (document.activeElement !== $("ac_" + k)) closeAc(k); }, 120); });
+document.addEventListener("keydown", e => {
+  const k = e.target.dataset && e.target.dataset.ac; if (!k) return;
+  const ul = $("sug_" + k), opts = ul && !ul.hidden ? [...ul.querySelectorAll("li")] : [];
+  if (e.key === "Escape") { closeAc(k); return; }
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+    e.preventDefault();
+    if (!opts.length) { openAc(k); return; }
+    acSel = (acSel + (e.key === "ArrowDown" ? 1 : -1) + opts.length) % opts.length;
+    opts.forEach((o,i) => o.setAttribute("aria-selected", i === acSel));
+    opts[acSel].scrollIntoView({block:"nearest"}); e.target.setAttribute("aria-activedescendant", opts[acSel].id);
+  } else if (e.key === "Enter" && acSel >= 0 && opts[acSel]) {
+    e.preventDefault(); pickAc(k, opts[acSel].dataset.v, opts[acSel].dataset.b);
+  }
+});
+
+/* Trascina: a destra compare il cestino, a sinistra Archivia (o Ripristina nell'archivio) */
+const SW_W = 104;
+let sw = null, swAt = 0;
+function setBtn(b, on){ if (!b) return; if (on) { b.removeAttribute("tabindex"); b.removeAttribute("aria-hidden"); } else { b.setAttribute("tabindex", "-1"); b.setAttribute("aria-hidden", "true"); } }
+function closeSw(){
+  S.swOpen = null;
+  document.querySelectorAll(".sw.open-l,.sw.open-r").forEach(w => {
+    w.classList.remove("open-l", "open-r");
+    setBtn(w.querySelector(".trash"), false); setBtn(w.querySelector(".swr"), false);
+  });
+}
+document.addEventListener("pointerdown", e => {
+  const it = e.target.closest(".sw .item"); if (!it) return;
+  const w = it.parentElement, L = !!w.querySelector(".trash"), Rt = !!w.querySelector(".swr");
+  if (!L && !Rt) return;
+  if (e.pointerType === "mouse" && e.button !== 0) return;
+  const base = w.classList.contains("open-l") ? SW_W : w.classList.contains("open-r") ? -SW_W : 0;
+  sw = {w, it, x: e.clientX, y: e.clientY, pos: base, on: false, base, L, Rt, id: e.pointerId};
+});
+document.addEventListener("pointermove", e => {
+  if (!sw || e.pointerId !== sw.id) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.on) {
+    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }   // sta scorrendo l'elenco
+    if (Math.abs(dx) < 10) return;
+    sw.on = true; sw.w.classList.add("drag");
+    if (S.swOpen && S.swOpen.id !== sw.w.dataset.id) closeSw();
+    try { sw.it.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  const max = sw.L ? SW_W + 30 : 0, min = sw.Rt ? -(SW_W + 30) : 0;
+  sw.pos = Math.max(min, Math.min(max, sw.base + dx));
+  sw.it.style.transform = `translateX(${sw.pos}px)`;
+});
+function swEnd(e){
+  if (!sw || e.pointerId !== sw.id) return;
+  const s = sw; sw = null;
+  if (!s.on) return;
+  swAt = Date.now();
+  s.w.classList.remove("drag"); s.it.style.transform = "";
+  closeSw();
+  if (s.pos > SW_W / 2) { s.w.classList.add("open-l"); S.swOpen = {id: s.w.dataset.id, side: "l"}; setBtn(s.w.querySelector(".trash"), true); }
+  else if (s.pos < -SW_W / 2) { s.w.classList.add("open-r"); S.swOpen = {id: s.w.dataset.id, side: "r"}; setBtn(s.w.querySelector(".swr"), true); }
+}
+document.addEventListener("pointerup", swEnd);
+document.addEventListener("pointercancel", swEnd);
+document.addEventListener("pointerdown", e => { if (S.swOpen && !e.target.closest(".sw.open-l,.sw.open-r")) closeSw(); }, true);
+
+/* Finestra di conferma: Sì / No */
+function ask(title, text, yes, red){
+  return new Promise(res => {
+    const d = $("ask"); if (!d || !d.showModal) { res(false); return; }
+    $("askT").textContent = title; $("askP").textContent = text;
+    const y = $("askYes"), n = $("askNo");
+    y.textContent = yes; y.className = "yes" + (red ? " red" : "");
+    let done = false;
+    const end = v => { if (done) return; done = true; y.onclick = n.onclick = null; d.onclose = null; if (d.open) d.close(); res(v); };
+    y.onclick = () => end(true); n.onclick = () => end(false); d.onclose = () => end(false);
+    d.showModal(); n.focus();
+  });
+}
+const nomeMoto = r => `${r.marca || ""} ${r.modello || ""}`.trim() || "questa moto";
+
+async function doDelete(id){
+  const r = R[id]; if (!r || S.busy || !canDel(Object.assign({id}, r))) return false;
+  const ok = await ask("Sei sicuro di voler eliminare?", `La scheda ${nomeMoto(r)} verrà cancellata per sempre, con le sue foto. Non si potrà recuperare.`, "Sì, elimina", true);
+  closeSw();
+  if (!ok) return false;
+  const foto = (r.foto || []).slice(); S.busy = "…";
+  try {
+    await db.collection("ritiri").doc(id).delete();
+    delete R[id];
+    if (assets) for (const p of foto) { try { await assets.delete(p.id); } catch (err) {} try { if (p.th) await assets.delete(p.th); } catch (err) {} }
+    toast("Scheda eliminata.");
+  } catch (err) { toast("Eliminazione non riuscita: controlla la connessione.", true); S.busy = ""; softRender(); return false; }
+  S.busy = ""; softRender(); return true;
+}
+async function doArchive(id){
+  const r = R[id]; if (!r || S.busy || !canManage(Object.assign({id}, r))) return false;
+  const ok = await ask("Sei sicuro di voler archiviare?", `La scheda ${nomeMoto(r)} uscirà dall'elenco dei ritiri e andrà nell'Archivio, dove tutti possono vederla. Potrà essere ripristinata.`, "Sì, archivia", false);
+  closeSw();
+  if (!ok) return false;
+  const ch = {arch: true, archAt: new Date().toISOString(), archDa: ME};
+  S.busy = "…";
+  try { await db.collection("ritiri").doc(id).update(ch); R[id] = Object.assign({}, R[id], ch); toast("Scheda archiviata: la trovi in Archivio."); }
+  catch (err) { toast("Non archiviata: controlla la connessione.", true); S.busy = ""; softRender(); return false; }
+  S.busy = ""; softRender(); return true;
+}
+async function doRestore(id){
+  const r = R[id]; if (!r || S.busy || !canManage(Object.assign({id}, r))) return false;
+  closeSw();
+  const ch = {arch: false, ripAt: new Date().toISOString(), ripDa: ME};
+  S.busy = "…";
+  try { await db.collection("ritiri").doc(id).update(ch); R[id] = Object.assign({}, R[id], ch); toast("Scheda ripristinata: è tornata nell'elenco dei ritiri."); }
+  catch (err) { toast("Non ripristinata: controlla la connessione.", true); S.busy = ""; softRender(); return false; }
+  S.busy = ""; softRender(); return true;
+}
+
+/* Azioni */
+function go(view){
+  if (view === "list" || view === "arch") S.from = view;
+  S.view = view; S.armed = null; S.swOpen = null; render(); window.scrollTo(0,0);
+  if (view === "account" && isCapo() && TEAM === null) loadTeam();
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const a = b.dataset.act;
+  if (a === "theme") { theme = isDark() ? "light" : "dark"; applyTheme(); try { localStorage.setItem("ritiro-usato-tema", theme); } catch (err) {} render(); }
+  else if (a === "tab") go(b.dataset.v);
+  else if (a === "filter") { S.filter = b.dataset.f; render(); }
+  else if (a === "open") {
+    if (Date.now() - swAt < 400) return;               // era un trascinamento, non un tocco
+    if (S.swOpen) { closeSw(); return; }               // un tocco chiude il cestino aperto
+    S.sel = b.dataset.id; go("detail");
+  }
+  else if (a === "swdel") doDelete(b.dataset.id);
+  else if (a === "swarch") doArchive(b.dataset.id);
+  else if (a === "swrip") doRestore(b.dataset.id);
+  else if (a === "arch") { const id = S.sel; doArchive(id).then(ok => { if (ok) go("list"); }); }
+  else if (a === "rip") { const id = S.sel; doRestore(id).then(ok => { if (ok) go("list"); }); }
+  else if (a === "back") go(S.from || "list");
+  else if (a === "gal") { const g = $("gal"); if (g) g.scrollBy({left: +b.dataset.d * g.clientWidth * 0.85, behavior:"smooth"}); }
+  else if (a === "status") {
+    if (S.busy || !R[S.sel] || !isCapo()) return;
+    const id = S.sel, st = b.dataset.st; S.busy = "…";
+    db.collection("ritiri").doc(id).update({stato: st, agg: new Date().toISOString(), aggDa: ME}).then(() => {
+      if (R[id]) R[id] = Object.assign({}, R[id], {stato: st});
+      toast("Stato aggiornato: " + st);
+    }).catch(() => toast("Non salvato: controlla la connessione.", true)).finally(() => { S.busy = ""; if (S.view === "detail") render(); });
+  }
+  else if (a === "del") { const id = S.sel, from = S.from || "list"; doDelete(id).then(ok => { if (ok) go(from); }); }
+  else if (a === "ddoc") { const i = +b.dataset.i, d = S.draft; d.docs = d.docs.includes(i) ? d.docs.filter(x => x !== i) : d.docs.concat(i); b.setAttribute("aria-pressed", d.docs.includes(i)); saveDraft(); }
+  else if (a === "dchk") { const i = b.dataset.i, v = b.dataset.v, d = S.draft; if (d.chk[i] === v) delete d.chk[i]; else d.chk[i] = v; b.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", d.chk[i] === x.dataset.v)); saveDraft(); }
+  else if (a === "cover") { S.draft.cop = +b.dataset.i; refreshShots(); saveDraft(); }
+  else if (a === "setcover") {
+    const id = S.sel, r = R[id], pid = b.dataset.id;
+    if (!r || S.busy || !canManage(Object.assign({id}, r))) return;
+    S.busy = "…";
+    db.collection("ritiri").doc(id).update({cop: pid}).then(() => {
+      if (R[id]) R[id] = Object.assign({}, R[id], {cop: pid});
+      toast("Copertina cambiata: è la foto che si vede nell'elenco.");
+    }).catch(() => toast("Non salvato: controlla la connessione.", true)).finally(() => { S.busy = ""; if (S.view === "detail") render(); });
+  }
+  else if (a === "rmshot") { const i = +b.dataset.i; if (photos[i]) dropPhoto(photos[i]); photos[i] = null; refreshShots(); saveDraft(); }
+  else if (a === "reset") {
+    ask("Vuoi ricominciare da capo?", "Tutto quello che hai scritto in questa scheda e le foto aggiunte verranno tolti.", "Sì, ricomincia", true).then(ok => {
+      if (!ok) return;
+      photos.forEach(p => p && dropPhoto(p)); photos = SHOTS.map(() => null);
+      S.draft = emptyDraft(); S.err = ""; clearDraft(); render(); window.scrollTo(0,0);
+    });
+  }
+  else if (a === "mic") toggleMic();
+  else if (a === "save") save();
+  else if (a === "capo") { const id = b.dataset.u, on = b.dataset.on === "1"; saveCfg(n => { n.capi = n.capi.filter(x => x !== id); if (on) n.capi.push(id); }); }
+  else if (a === "block") {
+    const id = b.dataset.u, key = "bl:" + id;
+    if (S.armed !== key) { S.armed = key; render(); setTimeout(() => { if (S.armed === key) { S.armed = null; if (S.view === "account") render(); } }, 4000); return; }
+    saveCfg(n => { n.capi = n.capi.filter(x => x !== id); if (!n.bloccati.includes(id)) n.bloccati.push(id); });
+  }
+  else if (a === "unblock") { const id = b.dataset.u; saveCfg(n => { n.bloccati = n.bloccati.filter(x => x !== id); }); }
+  else if (a === "fbinv" && FB) {
+    const n = $("inv_n").value.trim().slice(0, 40), em = $("inv_e").value.trim().toLowerCase(), c = $("inv_c").checked;
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { toast("Scrivi un'email valida, quella dell'account Google della persona.", true); return; }
+    FB.invita(n, em, c).then(() => { toast(`${n || em} può entrare: mandale il link dell'app.`); render(); }, () => toast("Non salvato: riprova.", true));
+  }
+  else if (a === "fbdel" && FB) { FB.togliInvito(b.dataset.k).then(() => { toast("Autorizzazione tolta."); render(); }, () => toast("Non riuscito: riprova.", true)); }
+});
+document.addEventListener("input", e => {
+  const t = e.target;
+  if (t.id === "q") { S.q = t.value; const l = $("list"); if (l) l.innerHTML = listItems(); }
+  else if (t.id === "qa") { S.qa = t.value; const l = $("alist"); if (l) l.innerHTML = listItems("arch"); }
+  else if (t.dataset && t.dataset.k) { S.draft[t.dataset.k] = t.value; if (t.dataset.ac) openAc(t.dataset.ac); saveDraft(); }
+  else if (t.id === "d_dif") { S.draft.dif = t.value; saveDraft(); }
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.type === "file" && t.dataset.shot != null && t.files && t.files[0]) {
+    const i = +t.dataset.shot, f = t.files[0];
+    t.value = "";
+    addPhoto(i, f);
+  } else if (t.type === "file" && t.dataset.multi && t.files && t.files.length) {
+    // riempie i riquadri vuoti, in ordine
+    const files = [...t.files];
+    let put = 0;
+    for (let i = 0; i < photos.length && put < files.length; i++) {
+      if (!photos[i]) { addPhoto(i, files[put]); put++; }
+    }
+    t.value = "";
+    if (put < files.length) toast(`Aggiunte ${put} foto: il massimo è ${SHOTS.length}, le altre ${files.length - put} sono rimaste fuori.`, true);
+    else toast(`Aggiunte ${put} foto. Puoi cambiarle dai pulsanti sotto ogni riquadro.`);
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.target.id === "gal" && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+    e.preventDefault(); e.target.scrollBy({left: (e.key === "ArrowRight" ? 1 : -1) * e.target.clientWidth * 0.85, behavior:"smooth"});
+  }
+});
+
+/* Se la pagina si aggiorna mentre è aperta, la scheda che si sta compilando resta */
+const H = C && C.hot;
+if (H && H.snapshot) H.snapshot(() => ({view: S.view, draft: S.draft, filter: S.filter, sel: S.sel}));
+function boot(d){
+  if (d && d.draft) { S.draft = Object.assign(emptyDraft(), d.draft); S.view = d.view || "list"; S.filter = d.filter || "tutti"; S.sel = d.sel || null; }
+  start();
+}
+if (H && H.ready) H.ready(boot); else boot(null);
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+    "name":  "Ritiro moto usato",
+    "short_name":  "Ritiro usato",
+    "description":  "Schede delle moto usate prese in permuta, con foto e stato della valutazione",
+    "lang":  "it",
+    "start_url":  "./",
+    "scope":  "./",
+    "display":  "standalone",
+    "orientation":  "portrait",
+    "background_color":  "#15181b",
+    "theme_color":  "#15181b",
+    "icons":  [
+                  {
+                      "src":  "icons/logo-192.png",
+                      "sizes":  "192x192",
+                      "type":  "image/png",
+                      "purpose":  "any maskable"
+                  },
+                  {
+                      "src":  "icons/logo-512.png",
+                      "sizes":  "512x512",
+                      "type":  "image/png",
+                      "purpose":  "any maskable"
+                  }
+              ]
+}
