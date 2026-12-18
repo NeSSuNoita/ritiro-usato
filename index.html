@@ -52,7 +52,8 @@ html.scuro body::before{opacity:.06}
 .lg .la{stroke:var(--acc)}.lg .lf{fill:var(--acc)}
 .bar .lg{width:40px;height:40px}
 .splash .lg{width:96px;height:96px}
-.splash .r37{display:block;width:110px;height:110px;background:currentColor;-webkit-mask:var(--sfondo) center/contain no-repeat;mask:var(--sfondo) center/contain no-repeat}
+.r37{flex:none;display:block;background:currentColor;-webkit-mask:var(--sfondo) center/contain no-repeat;mask:var(--sfondo) center/contain no-repeat}
+.splash .r37{width:110px;height:110px}.bar .r37{width:40px;height:40px}
 .bar>div{max-width:760px;margin:0 auto;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 .bar h1{font-size:28px}
 .tt{display:grid;gap:4px}
@@ -944,7 +945,7 @@ function render(){
   const body = S.view === "detail" ? viewDetail() : (S.view === "new" || S.view === "edit") ? viewNew() : S.view === "account" ? viewAccount() : S.view === "arch" ? viewArchive() : viewList();
   const tab = (S.view === "detail" || S.view === "edit") ? (S.from || "list") : S.view;
   const dark = isDark(), me = nameOf(ME);
-  app.innerHTML = `<header class="bar"><div><span class="brand">${LOGO}<span class="tt"><h1>Ritiro moto usato</h1>${FB ? `<span class="rug" role="img" aria-label="Ruggeri Moto Rimini"></span>` : ""}</span></span><span class="right"><button class="tbtn" data-act="theme" aria-pressed="${dark}" aria-label="Tema scuro">${icon(dark ? IC.sun : IC.moon)}${dark ? "Chiaro" : "Scuro"}</button><span class="who"><span class="av ${livello(ME)}">${esc(initials(me))}</span><span class="nm">${esc(me)}</span></span></span></div></header>
+  app.innerHTML = `<header class="bar"><div><span class="brand">${FB ? `<span class="r37" role="img" aria-label="Marchio R 1937"></span>` : LOGO}<span class="tt"><h1>Ritiro moto usato</h1>${FB ? `<span class="rug" role="img" aria-label="Ruggeri Moto Rimini"></span>` : ""}</span></span><span class="right"><button class="tbtn" data-act="theme" aria-pressed="${dark}" aria-label="Tema scuro">${icon(dark ? IC.sun : IC.moon)}${dark ? "Chiaro" : "Scuro"}</button><span class="who"><span class="av ${livello(ME)}">${esc(initials(me))}</span><span class="nm">${esc(me)}</span></span></span></div></header>
     <main>${body}</main>
     <nav class="tabs" aria-label="Sezioni"><div>
       <button data-act="tab" data-v="list" ${tab === "list" ? 'aria-current="page"' : ""}>${icon(IC.list)}Ritiri</button>
