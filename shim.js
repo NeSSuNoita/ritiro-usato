@@ -1,9 +1,9 @@
 /* Ritiro moto usato – versione per telefono: login con Google (Firebase) e "ponte" verso il Realtime Database.
    La pagina è la stessa di claude.ai e chiede claude.use("db" | "user" | "assets" | "dictation"):
    qui le stesse richieste le serve Firebase. Struttura del database:
-     ritiri/<id>  = {j: la scheda in JSON, t}        config/squadra = {j: responsabili, bloccati, proprietario}
+     ritiri/<id>  = {j: la scheda in JSON, t, by: chi l'ha compilata}        config/squadra = {j: responsabili, bloccati, proprietario}
      foto/<id>    = {d: JPEG in base64, t, da}
-     autorizzati/<email con le virgole> = {nome, email, admin, proprietario, bloccato}  (chi può entrare)
+     autorizzati/<email con le virgole> = {nome, email, admin, venditore, meccanico, proprietario, bloccato}  (chi può entrare e i suoi gruppi)
      utenti/<uid> = {nome, email}  (scritto da ciascuno al primo accesso)
    Le schede si salvano come testo JSON: così tornano identiche (Firebase toglie le liste vuote). */
 (function () {
@@ -26,13 +26,18 @@
     const doc = id => ({
       id,
       set: async body => {
-        await ref.child(id).set({ j: JSON.stringify(pulito(body)), t: TS });
+        const v = { j: JSON.stringify(pulito(body)), t: TS };
+        // chi ha compilato la scheda sta anche fuori dal testo: così le regole del database sanno di chi è
+        if (path === "ritiri" && body && body.by) v.by = body.by;
+        await ref.child(id).set(v);
         if (path === "config" && id === "squadra") await sincronizzaSquadra(body);
       },
       update: async ch => {
         const r = await ref.child(id).transaction(cur => {
           if (cur == null) return; // la scheda non c'è più: non si ricrea a metà
-          return { j: JSON.stringify(Object.assign(leggi(cur) || {}, pulito(ch))), t: Date.now() };
+          const v = { j: JSON.stringify(Object.assign(leggi(cur) || {}, pulito(ch))), t: Date.now() };
+          if (cur.by != null) v.by = cur.by; // l'autore non cambia mai con una modifica
+          return v;
         });
         if (!r || !r.committed) throw new Error("Scheda non trovata");
       },
@@ -88,6 +93,10 @@
     if (mio.proprietario && cfg.proprietario !== uid) { cfg.proprietario = uid; cambia = true; }
     if (!mio.proprietario && mio.admin && !capi.includes(uid)) { cfg.capi = capi.concat(uid); cambia = true; }
     if (cambia) { cfg.capi = cfg.capi || capi; cfg.bloccati = bloccati; await rt.ref("config/squadra").set({ j: JSON.stringify(cfg), t: TS }); }
+    // schede vecchie: l'autore va copiato anche fuori dal testo, altrimenti le regole non lo vedono
+    const rit = (await rt.ref("ritiri").get()).val() || {}, up = {};
+    Object.keys(rit).forEach(id => { const v = rit[id]; if (v && v.by == null) { const b = (leggi(v) || {}).by; if (b) up[id + "/by"] = b; } });
+    if (Object.keys(up).length) await rt.ref("ritiri").update(up);
   }
 
   /* ---------- chi sei e chi c'è nella squadra ---------- */
@@ -224,7 +233,20 @@
         .filter(a => a.email && !entrati.has(a.email) && !a.proprietario)
         .sort((a, b) => String(a.nome || a.email).localeCompare(String(b.nome || b.email)));
     },
-    invita: (nome, email, admin) => rt.ref("autorizzati/" + chiave(email)).update({ nome: nome || email.split("@")[0], email: email.toLowerCase(), admin: !!admin, bloccato: false }),
+    // gruppi: admin = responsabile, venditore (se manca vale sì: chi c'era prima era venditore), meccanico
+    invita: (nome, email, g) => {
+      g = typeof g === "object" && g ? g : { admin: !!g };
+      return rt.ref("autorizzati/" + chiave(email)).update({ nome: nome || email.split("@")[0], email: email.toLowerCase(), admin: !!g.admin, venditore: g.venditore !== false, meccanico: !!g.meccanico, bloccato: false });
+    },
+    ruoli: uid => {
+      const u = utenti[uid], a = u && autorizzati[chiave(u.email)];
+      return a ? { r: !!(a.admin || a.proprietario), v: a.venditore !== false, m: !!a.meccanico } : null;
+    },
+    setRuolo: (uid, campo, val) => {
+      const u = utenti[uid];
+      if (!u || !u.email || !/^(venditore|meccanico)$/.test(campo)) return Promise.reject(new Error("utente"));
+      return rt.ref("autorizzati/" + chiave(u.email)).update({ [campo]: !!val });
+    },
     togliInvito: k => rt.ref("autorizzati/" + k).remove(),
     onChange: f => { ascolta.add(f); return () => ascolta.delete(f); }
   };
