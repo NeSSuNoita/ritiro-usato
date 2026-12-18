@@ -170,6 +170,8 @@ input.up{text-transform:uppercase}
 .seg.es [data-v=c][aria-pressed=true]{background:#1faa45;border-color:#1faa45;color:#fff}
 .seg.es [data-v=p][aria-pressed=true]{background:#f5c518;border-color:#f5c518;color:#2a2100}
 .seg.es [data-v=d][aria-pressed=true]{background:#e53935;border-color:#e53935;color:#fff}
+.crow.ck{grid-template-columns:1fr}
+.crow.ck .seg button{white-space:normal;line-height:1.2;padding:8px 6px;font-size:14px}
 .seg.yn button{min-width:58px}
 .seg.yn [aria-pressed=true]{background:var(--ink);border-color:var(--ink)}
 .yn-si,.yn-no{font-weight:700}
@@ -367,11 +369,14 @@ function suggest(kind, d){
 const STATI = ["Da valutare","In valutazione","Ritirata"];
 const STC = {"Da valutare":"n", "In valutazione":"v", "Ritirata":"r"};
 // campi del Modulo stato d'uso (come il foglio del concessionario); targa e telaio sempre in maiuscolo
-const FIELDS = [["marca","Marca"],["modello","Modello"],["targa","Targa","","up"],["telaio","Numero di telaio","","up"],["anno","Immatricolazione"],["km","Km (o ore)"]];
+const FIELDS = [["marca","Marca"],["modello","Modello"],["targa","Targa","","up"],["telaio","Numero di telaio","","up"],["anno","Immatricolazione (mese e anno)"],["km","Km"]];
+// immatricolazione salvata come "2021-03" (dal calendario mese/anno), mostrata come "03/2021"
+const immTxt = v => { const m = /^(\d{4})-(\d{2})$/.exec(v || ""); return m ? `${m[2]}/${m[1]}` : (v || ""); };
 const CFIELDS = [["cliente","Nome e cognome","text","name"],["tel","Cellulare o telefono","tel","tel"],["email","Email (facoltativa)","email","email"]];
 // controlli con la percentuale (richiesta di Stefano) e fasce di colore
 const PC = [["pa","Pneumatico anteriore"],["pp","Pneumatico posteriore"],["fa","Pastiglie freni anteriori"],["da","Dischi freno anteriori"],["fp","Pastiglie freni posteriori"],["dp","Disco freno posteriore"],["sa","Sospensioni anteriori"],["sp","Sospensioni posteriori"],["tr","Trasmissione posteriore"]];
-const CK = [["ol","Controllo livello olio/liquidi"],["pe","Controllo assenza perdite"]];
+// olio e perdite: parole semplici al posto di Conforme/Parziale/Difforme (nel PDF il pallino resta nella colonna giusta)
+const CK = [["ol","Controllo livello olio/liquidi",{c:"Regolare", p:"Da rabboccare", d:"Da sostituire"}],["pe","Controllo assenza perdite",{c:"Nessuna perdita", p:"Leggera perdita", d:"Perdita evidente"}]];
 const ESITI = [["c","Conforme"],["p","Parziale"],["d","Difforme"]];
 const ESN = {c:"Conforme", p:"Parziale", d:"Difforme"};
 // 85-100 verde brillante, 60-84 verdino, 40-59 giallo, 0-39 rosso
@@ -555,7 +560,7 @@ function listItems(mode){
       <span class="th">${coverOf(it)}</span>
       <span>
         <span class="row1"><h3>${name}</h3><span class="pill ${STC[it.stato] || "n"}">${esc(it.stato || "Da valutare")}</span></span>
-        <span class="meta">${[it.anno, kmTxt(it.km), it.targa, it.cliente].filter(Boolean).map(esc).join(" · ")}</span><br>
+        <span class="meta">${[immTxt(it.anno), kmTxt(it.km), it.targa, it.cliente].filter(Boolean).map(esc).join(" · ")}</span><br>
         <span class="meta by"><span class="av sm">${esc(initials(nameOf(it.by)))}</span>Compilata da <b>${esc(nameOf(it.by))}</b> · ${esc(quando(it.t))} · ${(it.foto || []).length} foto</span>
         ${arch ? `<br><span class="arch-meta">Archiviata${it.archDa ? ` da <b>${esc(nameOf(it.archDa))}</b>` : ""} · ${esc(quando(it.archAt))}</span>` : ""}
       </span>
@@ -636,7 +641,7 @@ function viewDetail(){
     <div class="card"><h3>Veicolo</h3>
       <div class="kv">
         ${it.mod ? `<div><span>Data</span><b>${esc(dataIt(it.data) || "-")}</b></div>` : ""}
-        <div><span>${it.mod ? "Immatricolazione" : "Anno"}</span><b>${esc(it.anno || "-")}</b></div>
+        <div><span>${it.mod ? "Immatricolazione" : "Anno"}</span><b>${esc(immTxt(it.anno) || "-")}</b></div>
         <div><span>Km</span><b>${esc(kmTxt(it.km) || "-")}</b></div>
         <div><span>Targa</span><b>${esc(it.targa || "-")}</b></div>
         <div><span>Telaio</span><b>${esc(it.telaio || "-")}</b></div>
@@ -662,7 +667,7 @@ function viewModulo(it){
       <p style="white-space:pre-wrap">${esc(it.dif || "Nessun danno descritto.")}</p></div>
     <div class="card"><h3>Controlli</h3><div>
       ${PC.map(([k, l]) => { const b = banda(pc[k]); return `<div class="crow"><span>${l}</span><span class="pcv ${b ? b.k : ""}">${b ? `${pc[k]}% · ${ESN[b.e]}` : "Non controllato"}</span></div>`; }).join("")}
-      ${CK.map(([k, l]) => `<div class="crow"><span>${l}</span><span class="pcv es-${es[k] || ""}">${ESN[es[k]] || "Non controllato"}</span></div>`).join("")}
+      ${CK.map(([k, l, w]) => `<div class="crow"><span>${l}</span><span class="pcv es-${es[k] || ""}">${w[es[k]] || "Non controllato"}</span></div>`).join("")}
     </div></div>
     <div class="card"><h3>Esito della prova su strada</h3><p style="white-space:pre-wrap">${esc(it.prova || "Non indicato.")}</p></div>
     <div class="card"><h3>Dichiarazione del cliente</h3><div>
@@ -681,7 +686,7 @@ function viewNew(){
       <div class="grid">
       ${FIELDS.map(([k,l,im,up]) => (k === "marca" || k === "modello")
         ? `<div class="f ac"><label for="ac_${k}">${l}</label><input id="ac_${k}" data-k="${k}" data-ac="${k}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug_${k}" autocomplete="off" autocapitalize="words" placeholder="${k === "marca" ? "Tocca o scrivi, es. YA" : "Scrivi 2-3 lettere o numeri"}" value="${esc(d[k])}"><ul class="sug" id="sug_${k}" role="listbox" aria-label="${l}" hidden></ul></div>`
-        : `<label class="f">${l}<input data-k="${k}" ${up ? `data-up="1" class="up" autocapitalize="characters" spellcheck="false"` : ""} ${k === "km" ? `inputmode="decimal" placeholder="es. 12.500 o 28 ore"` : k === "anno" ? `placeholder="es. 03/2021"` : ""} autocomplete="off" value="${esc(d[k])}"></label>`).join("")}
+        : `<label class="f">${l}<input data-k="${k}" ${up ? `data-up="1" class="up" autocapitalize="characters" spellcheck="false"` : ""} ${k === "km" ? `inputmode="numeric" data-num="1" placeholder="es. 12500"` : k === "anno" ? `type="month" max="${oggiISO().slice(0, 7)}"` : ""} autocomplete="off" value="${esc(d[k])}"></label>`).join("")}
     </div></div>
     <div class="card"><h3>Cliente</h3><div class="grid">
       ${CFIELDS.map(([k,l,ty,ac]) => `<label class="f">${l}<input data-k="${k}" type="${ty}" autocomplete="off" value="${esc(d[k])}"></label>`).join("")}
@@ -695,7 +700,7 @@ function viewNew(){
       <p class="small mut">Sposta il cursore sulla percentuale: il colore e l'esito si mettono da soli.</p>
       <div class="legend">${BANDE.map(([k, r]) => `<span class="pcv ${k}">${r}%</span>`).join("")}</div>
       <div>${PC.map(([k, l]) => pcRow(k, l, d.pc[k])).join("")}
-      ${CK.map(([k, l]) => `<div class="crow"><span>${l}</span><div class="seg es" role="group" aria-label="${l}">${ESITI.map(([v, t]) => `<button data-act="des" data-k="${k}" data-v="${v}" aria-pressed="${d.es[k] === v}">${t}</button>`).join("")}</div></div>`).join("")}</div>
+      ${CK.map(([k, l, w]) => `<div class="crow ck"><span>${l}</span><div class="seg es" role="group" aria-label="${l}">${["c", "p", "d"].map(v => `<button data-act="des" data-k="${k}" data-v="${v}" aria-pressed="${d.es[k] === v}">${w[v]}</button>`).join("")}</div></div>`).join("")}</div>
     </div>
     <div class="card"><h3>Esito della prova su strada</h3>
       ${dett("prova", "Esito della prova su strada", "Es. frizione trascina, rumori distribuzione…")}
@@ -1073,7 +1078,7 @@ async function makePdf(it){
   /* pagina 1 */
   testata();
   T("normal", 9, grigio); doc.text("DATA", 150, 40); T("bold", 11); doc.text(data, 161, 40); linea(160, 41.2, 195);
-  const celle = [["MARCA/MODELLO", `${it.marca || ""} ${it.modello || ""}`.trim()], ["TARGA", it.targa], ["IMMATRICOLAZIONE", it.anno], ["CLIENTE", it.cliente], ["TELAIO", it.telaio], ["KM", kmTxt(it.km)]];
+  const celle = [["MARCA/MODELLO", `${it.marca || ""} ${it.modello || ""}`.trim()], ["TARGA", it.targa], ["IMMATRICOLAZIONE", immTxt(it.anno)], ["CLIENTE", it.cliente], ["TELAIO", it.telaio], ["KM", kmTxt(it.km)]];
   doc.setDrawColor(...nero); doc.setLineWidth(0.35);
   celle.forEach(([l, v], i) => {
     const x = 15 + (i % 3) * 60, y = 54 + Math.floor(i / 3) * 15;
@@ -1087,14 +1092,14 @@ async function makePdf(it){
   // tabella dei controlli: percentuale con la fascia di colore e il pallino sull'esito
   const xs = { c: 152, p: 169, d: 186 };
   T("normal", 9); doc.text("Conforme", xs.c, 170, { align: "center" }); doc.text("Parziale", xs.p, 170, { align: "center" }); doc.text("Difforme", xs.d, 170, { align: "center" });
-  const tutte = PC.map(([k, l]) => [k, l, true]).concat(CK.map(([k, l]) => [k, l, false]));
-  tutte.forEach(([k, l, conPc], i) => {
+  const tutte = PC.map(([k, l]) => [k, l, true]).concat(CK.map(([k, l, w]) => [k, l, false, w]));
+  tutte.forEach(([k, l, conPc, w], i) => {
     const y = 176.5 + i * 6.3, b = conPc ? banda(pc[k]) : null, e = conPc ? (b && b.e) : es[k];
     T("normal", 10); doc.text(l, 15, y);
     if (conPc) {
       if (b) { const c = BANDE.find(x => x[0] === b.k)[2]; doc.setFillColor(...c); doc.roundedRect(96, y - 3.9, 22, 5.2, 1.5, 1.5, "F"); T("bold", 10, b.k === "vb" || b.k === "ro" ? [255, 255, 255] : nero); doc.text(`${pc[k]} %`, 107, y, { align: "center" }); }
       else { linea(96, y + 1, 112); T("normal", 10); doc.text("%", 113.5, y); }
-    } else linea(96, y + 1, 135);
+    } else { linea(96, y + 1, 140); if (w && w[e]) { T("bold", 10); doc.text(w[e], 97, y); } }
     // pallino pieno sull'esito (il colore di riempimento va rimesso: il testo bianco lo cambia)
     ["c", "p", "d"].forEach(v => { doc.setDrawColor(...nero); doc.setFillColor(...nero); doc.setLineWidth(0.3); doc.circle(xs[v], y - 1.3, 2, e === v ? "FD" : "S"); });
   });
@@ -1432,6 +1437,7 @@ document.addEventListener("input", e => {
   }
   else if (t.dataset && t.dataset.k) {
     if (t.dataset.up) { const p = t.selectionStart, up = t.value.toUpperCase(); if (up !== t.value) { t.value = up; try { t.setSelectionRange(p, p); } catch (err) {} } }
+    if (t.dataset.num) { const n = t.value.replace(/\D/g, "").slice(0, 7); if (n !== t.value) t.value = n; }   // km: solo numeri
     S.draft[t.dataset.k] = t.value; if (t.dataset.ac) openAc(t.dataset.ac);
     if (t.dataset.k === "km") { const s = $("dich_km"); if (s) s.textContent = kmTxt(t.value) || "km indicati sopra"; }
     saveDraft();
