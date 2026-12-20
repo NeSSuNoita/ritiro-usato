@@ -120,6 +120,9 @@ nav.tabs button[aria-current=page]{color:var(--acc);font-weight:600}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tag{font-size:14px;padding:4px 10px;border-radius:999px;background:var(--soft)}
 .tag.off{color:var(--mut);text-decoration:line-through}
+/* documenti e accessori lasciati dal proprietario: arancione */
+.tag.on{background:#f39200;color:#241400;font-weight:600}
+.chk.docsel button[aria-pressed=true]{background:#f39200;color:#241400;border-color:#f39200;font-weight:600}
 .cl{display:grid;gap:6px}
 .cl div{display:flex;gap:8px;align-items:baseline}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;transform:translateY(1px)}
@@ -791,10 +794,6 @@ function viewDetail(){
         <div><span>Telefono</span><b>${esc(it.tel || "-")}</b></div>
         <div><span>Email</span><b>${esc(it.email || "-")}</b></div>
       </div>
-      ${(it.tel || it.email) ? `<div class="actions">
-        ${telNum(it.tel).length >= 6 ? `<a class="btnl primary" href="tel:${esc(telNum(it.tel))}">Chiama</a><a class="btnl" href="https://wa.me/${esc(waNum(it.tel))}" target="_blank" rel="noopener">WhatsApp</a>` : ""}
-        ${/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(it.email || "") ? `<a class="btnl" href="mailto:${esc(it.email)}">Email</a>` : ""}
-      </div>` : ""}
     </div>
     <div class="card"><h3>Veicolo</h3>
       <div class="kv">
@@ -804,7 +803,8 @@ function viewDetail(){
         <div><span>Targa</span><b>${esc(it.targa || "-")}</b></div>
         <div><span>Telaio</span><b>${esc(it.telaio || "-")}</b></div>
       </div>
-      <div class="tags">${DOCS.map((d,i) => `<span class="tag${docs.includes(i) ? "" : " off"}">${esc(d)}</span>`).join("")}</div>
+      <p class="small mut" style="margin:12px 0 6px">Documenti e accessori: in arancione quelli lasciati dal proprietario della moto.</p>
+      <div class="tags">${DOCS.map((d,i) => `<span class="tag${docs.includes(i) ? " on" : " off"}">${esc(d)}</span>`).join("")}</div>
     </div>
     ${it.mod ? viewModulo(it) : `<div class="card"><h3>Stato della moto</h3><div class="cl">${groups}${none.length ? `<div><span class="dot x"></span><span><b>Non controllato:</b> ${none.map(esc).join(", ")}</span></div>` : ""}</div></div>
     <div class="card"><h3>Difetti estetici</h3><p style="white-space:pre-wrap">${esc(it.dif || "Nessuno indicato.")}</p></div>`}
@@ -880,7 +880,7 @@ function viewNew(){
       <p class="small mut">${assets ? "Sotto ogni riquadro: la macchina fotografica scatta, l'immagine sceglie dalla galleria." : "Per caricare le foto serve il permesso di modifica: chiedilo a un responsabile."}</p>
       <div class="addall"><label class="pb main${assets ? "" : " dis"}">${icon(IC.img)}Aggiungi più foto dalla galleria<input type="file" accept="image/*" multiple data-multi="1" ${assets ? "" : "disabled"}></label><span class="small mut" id="shotCount">${photos.filter(Boolean).length} di ${SHOTS.length}</span></div>
       <div class="shots" id="shots">${shotsHtml()}</div></div>
-    <div class="card"><h3>Documenti e accessori</h3><div class="chk">${DOCS.map((x,i) => `<button data-act="ddoc" data-i="${i}" aria-pressed="${d.docs.includes(i)}">${esc(x)}</button>`).join("")}</div></div>
+    <div class="card"><h3>Documenti e accessori</h3><p class="small mut">Tocca quelli che il proprietario della moto lascia: diventano arancioni.</p><div class="chk docsel">${DOCS.map((x,i) => `<button data-act="ddoc" data-i="${i}" aria-pressed="${d.docs.includes(i)}">${esc(x)}</button>`).join("")}</div></div>
     <div class="actions"><button class="primary" data-act="save" ${S.busy ? "disabled" : ""}>${S.busy ? esc(S.busy) : ed ? "Salva modifiche" : "Salva ritiro"}</button>${S.busy ? "" : ed ? `<button data-act="editcancel">Annulla</button>` : !draftEmpty() ? `<button data-act="reset">Ricomincia</button>` : ""}<span class="err" id="err" role="alert">${esc(S.err)}</span></div>
     <p class="small mut">${ed ? "Le modifiche valgono solo quando tocchi Salva modifiche. Se l'app si chiude per sbaglio, riapri la scheda e tocca Modifica: le ritrovi." : "Quello che scrivi si salva da solo sul telefono: se l'app si chiude per sbaglio, lo ritrovi qui."}</p>`;
 }
