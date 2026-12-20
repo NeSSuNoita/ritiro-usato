@@ -72,6 +72,7 @@ nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card)
 nav.tabs>div{max-width:760px;margin:0 auto;display:grid;grid-auto-flow:column;grid-auto-columns:1fr}
 nav.tabs button{border:0;border-radius:0;background:none;min-height:60px;display:grid;justify-items:center;gap:2px;font-size:13px;color:var(--mut)}
 nav.tabs button svg{width:22px;height:22px}
+@media(max-width:460px){nav.tabs button{font-size:11px;padding:6px 1px;letter-spacing:-.01em;min-width:0}}
 nav.tabs button[aria-current=page]{color:var(--acc);font-weight:600}
 
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -98,6 +99,33 @@ nav.tabs button[aria-current=page]{color:var(--acc);font-weight:600}
 .by{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .by b{color:var(--ink);font-weight:600}
 .av.sm{width:22px;height:22px;font-size:11px}
+/* tondo con la foto del profilo: il colore del gruppo diventa il bordo */
+.av.ft{background-size:cover!important;background-position:center!important;color:transparent!important;background-color:var(--soft)!important;box-shadow:0 0 0 2px var(--lvc,#8a939c)}
+.av.lv-r{--lvc:var(--gr)}.av.lv-v{--lvc:var(--gv)}.av.lv-m{--lvc:var(--gm)}
+button.who{background:none;border:0;padding:4px 6px;margin:-4px -6px;min-height:0;border-radius:999px;cursor:pointer;font:inherit;font-size:14px}
+button.who:hover .nm{text-decoration:underline}
+.profile .avbtn{background:none;border:0;padding:0;min-height:0;border-radius:50%;cursor:pointer;justify-self:start}
+.pfbig .av{width:120px;height:120px;font-size:44px}
+/* numeri rossi: ritiri nuovi e comunicazioni nuove */
+.nbadge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#d92d20;color:#fff;font:700 11px/1 "IBM Plex Mono",monospace}
+.tico{position:relative;display:inline-block;line-height:0}
+.tico .nbadge{position:absolute;top:-6px;right:-12px;box-shadow:0 0 0 2px var(--card)}
+.tabs button.comnew{color:#d92d20;font-weight:700}
+.tabs button.comnew svg{fill:#d92d20}
+.nflag{display:inline-block;vertical-align:2px;margin-right:6px;padding:1px 6px;border-radius:4px;background:#d92d20;color:#fff;font:700 10px/1.5 "IBM Plex Sans",sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.newnote{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;color:var(--ink)}
+.search .chips + .chips{margin-top:6px}
+.com .comh{display:flex;align-items:center;gap:10px}
+.com .comh > span:not(.av){flex:1;min-width:0}
+.com .comh .av{width:40px;height:40px;font-size:16px}
+.comdel svg{width:20px;height:20px;fill:currentColor}
+.com .comtx{margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px}
+.comdel{min-height:36px;padding:4px 10px;color:var(--mut)}
+.comdel.armed{background:#d92d20;border-color:#d92d20;color:#fff;font-size:13px}
+#com_t{width:100%;box-sizing:border-box}
+.pfbig{display:grid;gap:14px;justify-items:center;text-align:center}
+.pfbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pfbtn label.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;cursor:pointer;font-size:15px}
 
 .back{justify-self:start;border:0;background:none;padding-left:0;color:var(--mut)}
 .dhead{display:grid;gap:6px}
@@ -326,7 +354,7 @@ dialog.ask .yes.red{background:#d32f2f;border-color:#d32f2f;color:#fff}
   <form onsubmit="return false">
     <svg xmlns="http://www.w3.org/2000/svg" class="lg" role="img" aria-label="Marchio R 1937" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45.5" fill="none" stroke="currentColor" stroke-width="6"/><text x="56" y="79" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="76" fill="currentColor">R</text><text transform="translate(25 50) rotate(-90)" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="14" letter-spacing="1.5" fill="currentColor">1937</text></svg>
     <h1>Ritiro moto usato</h1>
-    <img class="login-rug" src="icons/ruggeri.png" alt="Ruggeri Moto Rimini">
+    <img class="login-rug" src="icons/ruggeri.png" alt="Ruggeri Moto">
     <p class="login-txt">Entra con il tuo account Google. Lo fai una volta sola: poi l'app si apre direttamente.</p>
     <button type="button" id="loginGoogle">Accedi con Google</button>
     <p id="loginMsg" aria-live="polite"></p>
@@ -489,7 +517,7 @@ function meccanici(){
     .sort((a, b) => nameOf(a).localeCompare(nameOf(b)));
 }
 // il meccanico che ha in carico la scheda: iniziale viola e nome
-const mecBadge = id => `<span class="mecb"><span class="av sm lv-m">${esc(initials(nameOf(id)))}</span>In carico a <b>${esc(nameOf(id))}</b></span>`;
+const mecBadge = id => `<span class="mecb">${avHtml(id, "sm lv-m")}In carico a <b>${esc(nameOf(id))}</b></span>`;
 // colori dei gruppi: responsabile verde, venditore giallo, meccanico viola
 // l'iniziale prende il colore del livello più alto: responsabile, poi meccanico (modifica tutto), poi venditore
 const lvDa = g => g.r ? "lv-r" : g.m ? "lv-m" : g.v ? "lv-v" : "lv-0";
@@ -500,7 +528,113 @@ const gruppiHtml = id => {
   return t.length ? t.join(" · ") : "Solo consultazione";
 };
 const isBlocked = () => !OWNER && CFG.bloccati.includes(ME);
-const nameOf = id => (id === ME ? (NAMES[id] || "Tu") : (NAMES[id] || "Qualcuno"));
+/* Profilo di ciascuno: nome scelto e foto (li vede tutta la squadra) */
+let PROF = {};                    // id -> {nome, foto} (versione claude.ai; sul telefono li dà Firebase)
+const profOf = id => (window.FB_APP && window.FB_APP.profilo ? window.FB_APP.profilo(id) : PROF[id]) || null;
+const nameOf = id => { const p = profOf(id); if (p && p.nome) return p.nome; return id === ME ? (NAMES[id] || "Tu") : (NAMES[id] || "Qualcuno"); };
+// la foto si usa solo se è davvero un'immagine piccola in base64 (arriva dal database)
+const fotoOk = s => typeof s === "string" && s.length < 200000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(s);
+// il tondo con la foto, oppure con le iniziali; il colore del gruppo resta come bordo
+function avHtml(id, cls, foto){
+  const p = profOf(id), f = foto !== undefined ? foto : (p && p.foto);
+  const ok = fotoOk(f);
+  return `<span class="av ${cls || ""}${ok ? " ft" : ""}"${ok ? ` style="background-image:url('${f}')"` : ""}>${esc(initials(nameOf(id)))}</span>`;
+}
+async function salvaProfilo(){
+  if (S.busy) return;
+  const p = profOf(ME) || {};
+  const nome = String(S.pfNome !== undefined ? S.pfNome : (p.nome || nameOf(ME))).trim().slice(0, 40);
+  const foto = S.pfFoto !== undefined ? S.pfFoto : (p.foto || "");
+  if (!nome) { toast("Scrivi il tuo nome.", true); return; }
+  S.busy = "pf"; render();
+  try {
+    if (FB && FB.setProfilo) await FB.setProfilo(nome, fotoOk(foto) ? foto : "");
+    else { await db.collection("profili").doc(ME).set({nome, foto: fotoOk(foto) ? foto : "", t: new Date().toISOString()}); PROF[ME] = {nome, foto: fotoOk(foto) ? foto : ""}; }
+    NAMES[ME] = nome;
+    S.pf = false; S.pfFoto = undefined; S.pfNome = undefined;
+    toast("Profilo salvato: la squadra vede la tua foto e il tuo nome.");
+  } catch (e) { toast("Profilo non salvato: riprova.", true); }
+  S.busy = ""; render();
+}
+
+/* Ritiri nuovi: quelli creati dagli altri che non hai ancora aperto (si ricorda sul telefono) */
+const vistiK = () => "ritiro-visti:" + ME;
+function visti(){
+  let v = null; try { v = JSON.parse(localStorage.getItem(vistiK()) || "null"); } catch (e) {}
+  if (!v || typeof v.da !== "string" || !Array.isArray(v.v)) {
+    // la prima volta tutto quello che c'è già conta come visto
+    v = {da: new Date().toISOString(), v: []};
+    try { localStorage.setItem(vistiK(), JSON.stringify(v)); } catch (e) {}
+  }
+  return v;
+}
+const isNuovo = it => !!ME && loaded.rit && it.by !== ME && !it.arch && String(it.t || "") > visti().da && !visti().v.includes(it.id);
+const nuoviRitiri = () => (ME && loaded.rit) ? items().filter(isNuovo).length : 0;
+function segnaVisto(id){
+  if (!ME || !id) return;
+  const v = visti(); if (v.v.includes(id)) return;
+  v.v = v.v.filter(x => R[x]).concat(id);       // si tengono solo le schede che esistono ancora
+  try { localStorage.setItem(vistiK(), JSON.stringify(v)); } catch (e) {}
+}
+
+/* Comunicazioni: messaggi per tutta la squadra; li cancella chi li ha scritti o un responsabile */
+let COM = {};
+const COM_MAX = 1000;
+const comList = () => Object.entries(COM).map(([id, c]) => Object.assign({id}, c)).filter(c => c && typeof c.testo === "string").sort((a, b) => String(b.t).localeCompare(String(a.t)));
+const comVistoK = () => "ritiro-com-visto:" + ME;
+const comVisto = () => { try { return localStorage.getItem(comVistoK()) || ""; } catch (e) { return ""; } };
+const comNuove = () => ME ? comList().filter(c => c.by !== ME && String(c.t) > comVisto()).length : 0;
+function vistoCom(){ try { localStorage.setItem(comVistoK(), new Date().toISOString()); } catch (e) {} }
+const canDelCom = c => !!db && !!ME && (c.by === ME || isCapo());
+function viewCom(){
+  const list = comList();
+  return `<div class="card">
+      <h2 style="font-size:28px;margin:0 0 4px">Comunicazioni</h2>
+      <p class="small mut" style="margin:0 0 10px">Quello che scrivi qui arriva a tutta la squadra: responsabili, venditori e meccanici.</p>
+      <textarea id="com_t" rows="3" maxlength="${COM_MAX}" placeholder="Scrivi una comunicazione per la squadra">${esc(S.comT || "")}</textarea>
+      <div class="actions" style="margin-top:8px"><button class="primary" data-act="comsend" ${S.busy ? "disabled" : ""}>${S.busy === "com" ? "Invio…" : "Invia a tutti"}</button></div>
+    </div>
+    ${list.length ? list.map(c => {
+      const arm = S.armed === "cd" + c.id;
+      return `<div class="card com">
+        <div class="comh">${avHtml(c.by, livello(c.by))}<span><b>${esc(nameOf(c.by))}</b><br><span class="small mut">${esc(quando(c.t))}</span></span>
+        ${canDelCom(c) ? `<button class="comdel${arm ? " armed" : ""}" data-act="comdel" data-id="${esc(c.id)}" aria-label="Elimina la comunicazione">${arm ? "Tocca ancora per eliminare" : icon(IC.trash)}</button>` : ""}</div>
+        <p class="comtx">${esc(c.testo)}</p>
+      </div>`;
+    }).join("") : `<p class="empty">Ancora nessuna comunicazione.</p>`}`;
+}
+async function inviaCom(){
+  const testo = String(($("com_t") || {}).value || S.comT || "").trim().slice(0, COM_MAX);
+  if (!testo) { toast("Scrivi prima il messaggio.", true); return; }
+  if (S.busy) return;
+  S.busy = "com"; render();
+  const id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const c = {testo, by: ME, t: new Date().toISOString()};
+  try { await db.collection("comunicazioni").doc(id).set(c); COM[id] = c; S.comT = ""; vistoCom(); toast("Comunicazione inviata a tutta la squadra."); }
+  catch (e) { toast("Non inviata: riprova.", true); }
+  S.busy = ""; render();
+}
+async function cancellaCom(id){
+  const c = COM[id]; if (!c || !canDelCom(c)) return;
+  try { await db.collection("comunicazioni").doc(id).delete(); delete COM[id]; toast("Comunicazione eliminata."); }
+  catch (e) { toast("Non eliminata: solo chi l'ha scritta o un responsabile può farlo.", true); }
+  render();
+}
+
+// foto del profilo: ritagliata quadrata al centro, 192 pixel
+function fotoProfilo(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      const w = img.naturalWidth, h = img.naturalHeight, l = Math.min(w, h), c = document.createElement("canvas");
+      c.width = c.height = 192;
+      c.getContext("2d").drawImage(img, (w - l) / 2, (h - l) / 2, l, l, 0, 0, 192, 192);
+      URL.revokeObjectURL(url); res(c.toDataURL("image/jpeg", 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Questa immagine non si riesce a leggere.")); };
+    img.src = url;
+  });
+}
 
 /* Icone */
 const icon = p => `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="${p}"/></svg>`;
@@ -517,7 +651,8 @@ const IC = {
   trash:"M9 3h6l1 1h4v2H4V4h4l1-1ZM5 8h14l-1.1 12.1A2 2 0 0 1 15.9 22H8.1a2 2 0 0 1-2-1.9L5 8Zm4.2 3v8h1.6v-8H9.2Zm4 0v8h1.6v-8h-1.6Z",
   cam:"M9 4 7.2 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.2L15 4H9Zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z",
   img:"M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 2v9.6l4-4 3 3 5-5 4 4V6H4Zm4.5 1a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z",
-  mic:"M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2Z"
+  mic:"M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-2.1a7 7 0 0 0 6-6.9h-2Z",
+  msg:"M19 3 8 7H4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1l1.5 5h2.7L7.8 15H8l11 4h2V3h-2Zm0 2.9v10.2L9 12.5v-3l10-3.6Z"
 };
 
 /* Tema */
@@ -652,9 +787,9 @@ function listItems(mode){
     <button class="item st-${STC[it.stato] || "n"}" data-act="open" data-id="${esc(it.id)}">
       <span class="th">${coverOf(it)}</span>
       <span>
-        <span class="row1"><h3>${name}</h3><span class="pill ${STC[it.stato] || "n"}">${esc(it.stato || "Da valutare")}</span></span>
+        <span class="row1"><h3>${!arch && isNuovo(it) ? `<span class="nflag">Nuovo</span>` : ""}${name}</h3><span class="pill ${STC[it.stato] || "n"}">${esc(it.stato || "Da valutare")}</span></span>
         <span class="meta">${[immTxt(it.anno), kmTxt(it.km), it.targa, it.cliente].filter(Boolean).map(esc).join(" · ")}</span><br>
-        <span class="meta by"><span class="av sm ${livello(it.by)}">${esc(initials(nameOf(it.by)))}</span>Compilata da <b>${esc(nameOf(it.by))}</b> · ${esc(quando(it.t))} · ${(it.foto || []).length} foto</span>
+        <span class="meta by">${avHtml(it.by, "sm " + livello(it.by))}Compilata da <b>${esc(nameOf(it.by))}</b> · ${esc(quando(it.t))} · ${(it.foto || []).length} foto</span>
         ${it.mec ? `<br><span class="meta">${mecBadge(it.mec)}</span>` : ""}
         ${arch ? `<br><span class="arch-meta">Archiviata${it.archDa ? ` da <b>${esc(nameOf(it.archDa))}</b>` : ""} · ${esc(quando(it.archAt))}</span>` : ""}
       </span>
@@ -678,7 +813,11 @@ function readOnlyNote(){
 }
 function viewList(){
   const all = items(), c = k => all.filter(i => (i.stato || "Da valutare") === k).length;
-  const F = [["tutti","Tutti"],["miei","I miei"]].concat(ruoli(ME).m && !OWNER ? [["mecme","In carico a me"]] : [], [["Da valutare","Da valutare"],["In valutazione","In valutazione"],["Ritirata","Ritirate"]]);
+  // filtri su due righe: sopra di chi sono le schede, sotto a che punto sono
+  const F1 = [["tutti","Tutti"],["miei","I miei"]].concat(ruoli(ME).m && !OWNER ? [["mecme","In carico a me"]] : []);
+  const F2 = [["Da valutare","Da valutare"],["In valutazione","In valutazione"],["Ritirata","Ritirate"]];
+  const chip = ([k,l]) => `<button data-act="filter" data-f="${esc(k)}" aria-pressed="${S.filter === k}">${l}</button>`;
+  const nn = nuoviRitiri();
   return `${readOnlyNote()}<div class="stats">
       <div class="stat hot"><b>${c("Da valutare")}</b><span>Da valutare</span></div>
       <div class="stat"><b>${c("In valutazione")}</b><span>In valutazione</span></div>
@@ -686,8 +825,10 @@ function viewList(){
     </div>
     <div class="search">
       <input id="q" type="search" placeholder="Cerca moto, cliente, targa o venditore" aria-label="Cerca" value="${esc(S.q)}">
-      <div class="chips" role="group" aria-label="Filtri">${F.map(([k,l]) => `<button data-act="filter" data-f="${esc(k)}" aria-pressed="${S.filter === k}">${l}</button>`).join("")}</div>
+      <div class="chips" role="group" aria-label="Di chi">${F1.map(chip).join("")}</div>
+      <div class="chips" role="group" aria-label="A che punto">${F2.map(chip).join("")}</div>
     </div>
+    ${nn ? `<p class="newnote"><span class="nbadge">${nn}</span>${nn === 1 ? "Un nuovo ritiro da guardare: è segnato con NUOVO." : `${nn} nuovi ritiri da guardare: sono segnati con NUOVO.`}</p>` : ""}
     <div class="list" id="list">${listItems()}</div>`;
 }
 /* Archivio: contatore fino a 300 schede, scelta di anno e mese, eliminazione di un mese intero */
@@ -779,7 +920,7 @@ function viewDetail(){
   return `${back}
     ${it.arch ? `<p class="note">Questa scheda è in archivio${it.archDa ? `: l'ha archiviata ${esc(nameOf(it.archDa))}` : ""}, ${esc(quando(it.archAt))}.</p>` : ""}
     <div class="dhead"><span class="pill ${STC[st] || "n"}" style="justify-self:start">${esc(st)}</span><h2>${esc(it.marca)} ${esc(it.modello)}</h2></div>
-    <div class="author"><span class="av ${livello(it.by)}">${esc(initials(nameOf(it.by)))}</span><span><span class="small mut">Scheda compilata da</span><br><b>${esc(nameOf(it.by))}</b><br><span class="small mut">${esc(quando(it.t))}</span>${it.modDa ? `<br><span class="small mut">Ultima modifica: <b>${esc(nameOf(it.modDa))}</b> · ${esc(quando(it.modAt))}</span>` : ""}</span></div>
+    <div class="author">${avHtml(it.by, livello(it.by))}<span><span class="small mut">Scheda compilata da</span><br><b>${esc(nameOf(it.by))}</b><br><span class="small mut">${esc(quando(it.t))}</span>${it.modDa ? `<br><span class="small mut">Ultima modifica: <b>${esc(nameOf(it.modDa))}</b> · ${esc(quando(it.modAt))}</span>` : ""}</span></div>
     ${canEdit(it) ? `<div class="editbar"><button class="primary" data-act="edit">Modifica scheda</button><span class="small mut">${it.by === ME ? "È una tua scheda." : isCapo() ? "Come responsabile puoi modificarla." : "Come meccanico puoi modificarla."}</span></div>` : ""}
     <div class="card pdfcard"><h3>Modulo stato d'uso</h3>
       <p class="small mut">Il foglio compilato, due pagine con i loghi: da stampare e far firmare al cliente e al tecnico.</p>
@@ -841,8 +982,8 @@ function viewNew(){
       <textarea id="d_${k}" aria-label="${lab}" placeholder="${ph}">${esc(d[k])}</textarea>
       <p class="partial" id="partial_${k}" aria-live="polite"></p>`;
   return `${readOnlyNote()}${ed ? `<button class="back" data-act="editcancel">‹ Annulla modifiche</button>` : ""}<div class="dhead"><h2>${ed ? "Modifica modulo" : "Modulo stato d'uso"}</h2></div>
-    ${ed ? `<div class="author"><span class="av ${livello(ed.by)}">${esc(initials(nameOf(ed.by)))}</span><span><span class="small mut">Stai modificando la scheda di</span><br><b>${esc(nameOf(ed.by))}</b><br><span class="small mut">Modifica fatta da ${esc(me)} · ${gruppiHtml(ME)}</span></span></div>`
-      : `<div class="author"><span class="av ${livello(ME)}">${esc(initials(me))}</span><span><span class="small mut">In compilazione da</span><br><b>${esc(me)}</b><br><span class="small">${gruppiHtml(ME)}</span></span></div>`}
+    ${ed ? `<div class="author">${avHtml(ed.by, livello(ed.by))}<span><span class="small mut">Stai modificando la scheda di</span><br><b>${esc(nameOf(ed.by))}</b><br><span class="small mut">Modifica fatta da ${esc(me)} · ${gruppiHtml(ME)}</span></span></div>`
+      : `<div class="author">${avHtml(ME, livello(ME))}<span><span class="small mut">In compilazione da</span><br><b>${esc(me)}</b><br><span class="small">${gruppiHtml(ME)}</span></span></div>`}
     ${ed && ed.orig ? `<div class="card ripr"><h3>Scheda originale</h3>
       <p class="small mut">Se non ricordi com'era prima delle modifiche, puoi riportare il modulo com'era quando ${esc(nameOf(ed.by))} l'ha creato${ed.t ? ` (${esc(quando(ed.t))})` : ""}.</p>
       <div class="actions"><button data-act="ripristina">Ripristina com'era all'inizio</button></div></div>` : ""}
@@ -891,7 +1032,7 @@ function assegnaHtml(it){
   let scelta = "";
   if (aperto) {
     const list = meccanici();
-    scelta = list.length ? `<div class="mecsel" role="group" aria-label="Scegli il meccanico">${[""].concat(list).map(id => `<button data-act="assmec" data-u="${esc(id)}" aria-pressed="${(it.mec || "") === id}">${id ? `<span class="av sm lv-m">${esc(initials(nameOf(id)))}</span>${esc(nameOf(id))}` : "Nessuno"}</button>`).join("")}</div>`
+    scelta = list.length ? `<div class="mecsel" role="group" aria-label="Scegli il meccanico">${[""].concat(list).map(id => `<button data-act="assmec" data-u="${esc(id)}" aria-pressed="${(it.mec || "") === id}">${id ? `${avHtml(id, "sm lv-m")}${esc(nameOf(id))}` : "Nessuno"}</button>`).join("")}</div>`
       : `<p class="small mut">${TEAM === null ? "Carico i meccanici…" : "Nella squadra non c'è ancora nessun meccanico: un responsabile può aggiungerlo da Account."}</p>`;
   }
   return `<div class="assegna">${it.mec ? mecBadge(it.mec) : `<span class="small mut">Nessun meccanico assegnato.</span>`}
@@ -905,7 +1046,7 @@ function mecCard(d){
   const btn = (id, html) => `<button data-act="dmec" data-u="${esc(id)}" aria-pressed="${(d.mec || "") === id}">${html}</button>`;
   return `<div class="card" id="meccard"><h3>Meccanico <span class="small mut" style="font-weight:400;text-transform:none;letter-spacing:0">(facoltativo)</span></h3>
       <p class="small mut">Scegli il meccanico che prende in carico il lavoro: potrà modificare la scheda man mano che fa i lavori.</p>
-      ${list.length ? `<div class="mecsel" role="group" aria-label="Meccanico">${btn("", "Nessuno")}${list.map(id => btn(id, `<span class="av sm lv-m">${esc(initials(nameOf(id)))}</span>${esc(nameOf(id))}`)).join("")}</div>`
+      ${list.length ? `<div class="mecsel" role="group" aria-label="Meccanico">${btn("", "Nessuno")}${list.map(id => btn(id, `${avHtml(id, "sm lv-m")}${esc(nameOf(id))}`)).join("")}</div>`
         : TEAM === null ? `<p class="small mut">Carico i meccanici…</p>` : `<p class="small mut">Nella squadra non c'è ancora nessun meccanico: un responsabile può aggiungerlo da Account.</p>`}
     </div>`;
 }
@@ -967,7 +1108,7 @@ function viewAccount(){
         grp = tasti();
       }
       const role = blocked && !prop ? "Accesso tolto" : gruppiHtml(id);
-      return `<div class="mrow"><span class="av ${blocked && !prop ? "lv-0" : livello(id)}">${esc(initials(nameOf(id)))}</span><span class="mi"><b>${esc(nameOf(id))}</b><span class="small mut">${role} · ${items().filter(i => i.by === id).length} ritiri</span></span><span class="mbtn">${btn}</span>${grp}</div>`;
+      return `<div class="mrow">${avHtml(id, blocked && !prop ? "lv-0" : livello(id))}<span class="mi"><b>${esc(nameOf(id))}</b><span class="small mut">${role} · ${items().filter(i => i.by === id).length} ritiri</span></span><span class="mbtn">${btn}</span>${grp}</div>`;
     };
     team = `<div class="card"><h3>Squadra</h3>
         ${TEAM === null ? `<p class="mut small">Carico la squadra…</p>` : ""}
@@ -995,10 +1136,28 @@ ${OWNER ? `
         </ol>
       </div>`}`;
   }
+  if (S.pf) {
+    // modifica del profilo: foto (scatta o scegli) e nome che vede la squadra
+    const p = profOf(ME) || {}, foto = S.pfFoto !== undefined ? S.pfFoto : (p.foto || "");
+    return `<div class="card pfbig">
+      <h2 style="font-size:28px;justify-self:start">Il tuo profilo</h2>
+      ${avHtml(ME, livello(ME), foto)}
+      <div class="pfbtn">
+        <label class="btn">${icon(IC.cam)}Scatta foto<input type="file" accept="image/*" capture="user" id="pf_cam" hidden></label>
+        <label class="btn">Scegli dalla galleria<input type="file" accept="image/*" id="pf_gal" hidden></label>
+        ${fotoOk(foto) ? `<button data-act="pfnofoto">Togli foto</button>` : ""}
+      </div>
+      <label style="justify-self:stretch;text-align:left"><span class="small mut">Nome che vede la squadra</span>
+        <input id="pf_nome" maxlength="40" autocomplete="name" value="${esc(S.pfNome !== undefined ? S.pfNome : (p.nome || me))}"></label>
+      <p class="small mut" style="margin:0">La foto e il nome compaiono a tutta la squadra, sulle schede e nell'elenco.</p>
+      <div class="pfbtn"><button class="primary" data-act="pfsave" ${S.busy ? "disabled" : ""}>${S.busy === "pf" ? "Salvo…" : "Salva profilo"}</button><button data-act="pfcanc">Annulla</button></div>
+    </div>`;
+  }
   return `<div class="card profile">
-      <span class="av ${livello(ME)}">${esc(initials(me))}</span>
+      <button class="avbtn" data-act="profilo" aria-label="Cambia foto e nome">${avHtml(ME, livello(ME))}</button>
       <h2 style="font-size:34px">${esc(me)}</h2>
       <p class="mut">${OWNER ? `<span class="gt-r">Proprietario dell'app</span>` : gruppiHtml(ME)} · ${mine} ritiri registrati</p>
+      <button data-act="profilo" style="justify-self:start">Modifica profilo: foto e nome</button>
     </div>${team}`;
 }
 
@@ -1028,24 +1187,38 @@ function render(){
   const app = $("app");
   if (S.phase !== "ok") { app.innerHTML = viewSplash(); return; }
   if (isBlocked()) { S.phase = "blocked"; app.innerHTML = viewSplash(); return; }
-  const body = S.view === "detail" ? viewDetail() : (S.view === "new" || S.view === "edit") ? viewNew() : S.view === "account" ? viewAccount() : S.view === "arch" ? viewArchive() : viewList();
+  const body = S.view === "detail" ? viewDetail() : (S.view === "new" || S.view === "edit") ? viewNew() : S.view === "account" ? viewAccount() : S.view === "arch" ? viewArchive() : S.view === "com" ? viewCom() : viewList();
   const tab = (S.view === "detail" || S.view === "edit") ? (S.from || "list") : S.view;
   const dark = isDark(), me = nameOf(ME);
-  app.innerHTML = `<header class="bar"><div><span class="brand">${FB ? `<span class="r37" role="img" aria-label="Marchio R 1937"></span>` : LOGO}<span class="tt"><h1>Ritiro moto usato</h1>${FB ? `<span class="rug" role="img" aria-label="Ruggeri Moto Rimini"></span>` : ""}</span></span><span class="right"><button class="tbtn" data-act="theme" aria-pressed="${dark}" aria-label="Tema scuro">${icon(dark ? IC.sun : IC.moon)}${dark ? "Chiaro" : "Scuro"}</button><span class="who"><span class="av ${livello(ME)}">${esc(initials(me))}</span><span class="nm">${esc(me)}</span></span></span></div></header>
+  app.innerHTML = `<header class="bar"><div><span class="brand">${FB ? `<span class="r37" role="img" aria-label="Marchio R 1937"></span>` : LOGO}<span class="tt"><h1>Ritiro moto usato</h1>${FB ? `<span class="rug" role="img" aria-label="Ruggeri Moto"></span>` : ""}</span></span><span class="right"><button class="tbtn" data-act="theme" aria-pressed="${dark}" aria-label="Tema scuro">${icon(dark ? IC.sun : IC.moon)}${dark ? "Chiaro" : "Scuro"}</button><button class="who" data-act="profilo" aria-label="Il tuo profilo: foto e nome" title="Il tuo profilo">${avHtml(ME, livello(ME))}<span class="nm">${esc(me)}</span></button></span></div></header>
     <main>${body}</main>
-    <nav class="tabs" aria-label="Sezioni"><div>
-      <button data-act="tab" data-v="list" ${tab === "list" ? 'aria-current="page"' : ""}>${icon(IC.list)}Ritiri</button>
-      ${canCreate() ? `<button data-act="tab" data-v="new" ${tab === "new" ? 'aria-current="page"' : ""}>${icon(IC.plus)}Nuovo ritiro</button>` : ""}
-      <button data-act="tab" data-v="arch" ${tab === "arch" ? 'aria-current="page"' : ""}>${icon(IC.archive)}Archivio</button>
-      <button data-act="tab" data-v="account" ${tab === "account" ? 'aria-current="page"' : ""}>${icon(IC.user)}Account</button>
-    </div></nav>`;
+    <nav class="tabs" id="tabs" aria-label="Sezioni">${navHtml(tab)}</nav>`;
+}
+// sezioni in basso: il numero rosso sui Ritiri conta quelli nuovi non ancora aperti; Comunicazioni diventa rossa se ce ne sono di nuove
+function navHtml(tab){
+  const nr = nuoviRitiri(), nc = S.view === "com" ? 0 : comNuove();
+  const cur = v => tab === v ? 'aria-current="page"' : "";
+  return `<div>
+      <button data-act="tab" data-v="list" ${cur("list")}><span class="tico">${icon(IC.list)}${nr ? `<span class="nbadge" aria-label="${nr} nuovi">${nr > 99 ? "99+" : nr}</span>` : ""}</span>Ritiri</button>
+      ${canCreate() ? `<button data-act="tab" data-v="new" ${cur("new")}>${icon(IC.plus)}Nuovo ritiro</button>` : ""}
+      <button data-act="tab" data-v="arch" ${cur("arch")}>${icon(IC.archive)}Archivio</button>
+      <button data-act="tab" data-v="account" ${cur("account")}>${icon(IC.user)}Account</button>
+      <button data-act="tab" data-v="com" ${cur("com")} class="${nc ? "comnew" : ""}"><span class="tico">${icon(IC.msg)}${nc ? `<span class="nbadge" aria-label="${nc} nuove">${nc > 99 ? "99+" : nc}</span>` : ""}</span>Comunicazioni</button>
+    </div>`;
+}
+function aggiornaTabs(){
+  const n = $("tabs"); if (!n) return;
+  const tab = (S.view === "detail" || S.view === "edit") ? (S.from || "list") : S.view;
+  n.innerHTML = navHtml(tab);
 }
 // aggiornamenti che arrivano dagli altri: non ridisegnare il modulo mentre qualcuno scrive
 function softRender(){
   if (S.phase !== "ok") { render(); return; }
   if (isBlocked()) { render(); return; }
-  if (S.view === "new" || S.view === "edit") return;
-  if (S.view === "list") { const l = $("list"); if (l && document.activeElement && document.activeElement.id === "q") { l.innerHTML = listItems(); return; } }
+  if (S.view === "new" || S.view === "edit") { aggiornaTabs(); return; }
+  if (S.view === "com" && document.activeElement && document.activeElement.id === "com_t") { aggiornaTabs(); return; }
+  if (S.view === "account" && S.pf) { aggiornaTabs(); return; }
+  if (S.view === "list") { const l = $("list"); if (l && document.activeElement && document.activeElement.id === "q") { l.innerHTML = listItems(); aggiornaTabs(); return; } }
   if (S.view === "arch") { const l = $("alist"); if (l && document.activeElement && document.activeElement.id === "qa") { l.innerHTML = listItems("arch"); return; } }
   if ($("ask") && $("ask").open) return;   // non ridisegnare mentre c'è una conferma aperta
   render();
@@ -1089,6 +1262,17 @@ async function start(){
     loadNames(CFG.capi.concat(CFG.bloccati, CFG.proprietario ? [CFG.proprietario] : []));
     ready();
   }, () => { loaded.cfg = true; ready(); });
+  db.collection("comunicazioni").onSnapshot(snap => {
+    snap.docChanges().forEach(ch => { if (ch.type === "removed") delete COM[ch.doc.id]; else COM[ch.doc.id] = ch.doc.data(); });
+    loadNames(Object.values(COM).map(c => c && c.by));
+    if (S.view === "com") vistoCom();
+    if (S.phase === "ok") softRender();
+  }, () => {});
+  // profili (solo su claude.ai: sul telefono li dà Firebase insieme alla squadra)
+  if (!FB) db.collection("profili").onSnapshot(snap => {
+    snap.docs.forEach(d => { const v = d.data() || {}; PROF[d.id] = {nome: typeof v.nome === "string" ? v.nome.slice(0, 40) : "", foto: fotoOk(v.foto) ? v.foto : ""}; });
+    if (S.phase === "ok") softRender();
+  }, () => {});
   db.collection("ritiri").onSnapshot(snap => {
     snap.docChanges().forEach(ch => { if (ch.type === "removed") delete R[ch.doc.id]; else R[ch.doc.id] = ch.doc.data(); });
     loaded.rit = true;
@@ -1392,7 +1576,7 @@ async function makePdf(it){
     T("normal", 10.5); const rr = testo ? doc.splitTextToSize(pdfTxt(testo), w) : [];
     for (let i = 0; i < n; i++) { linea(x, y + i * passo + 1.2, x + w); if (rr[i]) doc.text(i === n - 1 && rr.length > n ? rr[i].slice(0, -3) + "..." : rr[i], x + 1, y + i * passo); }
   };
-  // intestazione: marchio R 1937 a sinistra, Ruggeri Moto Rimini a destra, titolo al centro
+  // intestazione: marchio R 1937 a sinistra, Ruggeri Moto a destra, titolo al centro
   const testata = () => {
     if (r37) doc.addImage(r37, "PNG", 15, 10, 26, 26);
     if (rug) doc.addImage(rug, "PNG", 117, 13, 78, 78 * 371 / 1398);
@@ -1663,6 +1847,8 @@ function go(view){
   // se si esce dalla modifica con le sezioni in basso, le modifiche restano sul telefono e si riprendono da "Modifica scheda"
   if (S.editId && view !== "edit") { if (D && listening) D.stop().catch(() => {}); leaveEdit(true); }
   if (view === "list" || view === "arch") S.from = view;
+  S.pf = false; S.pfFoto = undefined; S.pfNome = undefined;
+  if (view === "com") vistoCom();
   S.view = view; S.armed = null; S.swOpen = null; render(); window.scrollTo(0,0);
   if (TEAM === null && ((view === "account" && isCapo()) || view === "new" || view === "edit")) loadTeam();
 }
@@ -1687,11 +1873,23 @@ document.addEventListener("click", e => {
   const a = b.dataset.act;
   if (a === "theme") { theme = isDark() ? "light" : "dark"; applyTheme(); try { localStorage.setItem("ritiro-usato-tema", theme); } catch (err) {} render(); }
   else if (a === "tab") go(b.dataset.v);
+  // profilo: si apre toccando la propria iniziale (in alto o nell'Account)
+  else if (a === "profilo") { go("account"); S.pf = true; render(); }
+  else if (a === "pfcanc") { S.pf = false; S.pfFoto = undefined; S.pfNome = undefined; render(); }
+  else if (a === "pfnofoto") { S.pfNome = ($("pf_nome") || {}).value; S.pfFoto = ""; render(); }
+  else if (a === "pfsave") salvaProfilo();
+  // comunicazioni
+  else if (a === "comsend") inviaCom();
+  else if (a === "comdel") {
+    const id = b.dataset.id, key = "cd" + id;
+    if (S.armed !== key) { S.armed = key; render(); setTimeout(() => { if (S.armed === key) { S.armed = null; if (S.view === "com") render(); } }, 4000); return; }
+    S.armed = null; cancellaCom(id);
+  }
   else if (a === "filter") { S.filter = b.dataset.f; render(); }
   else if (a === "open") {
     if (Date.now() - swAt < 400) return;               // era un trascinamento, non un tocco
     if (S.swOpen) { closeSw(); return; }               // un tocco chiude il cestino aperto
-    S.sel = b.dataset.id; go("detail");
+    S.sel = b.dataset.id; segnaVisto(S.sel); go("detail");
   }
   else if (a === "swdel") doDelete(b.dataset.id);
   else if (a === "delmese") deleteMese();
@@ -1812,6 +2010,8 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => {
   const t = e.target;
+  if (t.id === "pf_nome") { S.pfNome = t.value; return; }
+  if (t.id === "com_t") { S.comT = t.value; return; }
   if (t.id === "q") { S.q = t.value; const l = $("list"); if (l) l.innerHTML = listItems(); }
   else if (t.id === "qa") { S.qa = t.value; const l = $("alist"); if (l) l.innerHTML = listItems("arch"); }
   else if (t.dataset && t.dataset.pc) {
@@ -1838,6 +2038,11 @@ document.addEventListener("change", e => {
   // archivio: anno e mese
   if (t.id === "aY") { S.aY = t.value; S.aM = ""; render(); const s = $("aM"); if (s && S.aY) s.focus(); return; }
   if (t.id === "aM") { S.aM = t.value; render(); const s = $("aM"); if (s) s.focus(); return; }
+  if ((t.id === "pf_cam" || t.id === "pf_gal") && t.files && t.files[0]) {
+    const f = t.files[0]; t.value = ""; S.pfNome = ($("pf_nome") || {}).value;
+    fotoProfilo(f).then(d => { S.pfFoto = d; if (S.view === "account" && S.pf) render(); }).catch(err => toast(err.message, true));
+    return;
+  }
   if (t.type === "file" && t.dataset.shot != null && t.files && t.files[0]) {
     const i = +t.dataset.shot, f = t.files[0];
     t.value = "";

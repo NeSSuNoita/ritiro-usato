@@ -3,8 +3,9 @@
    qui le stesse richieste le serve Firebase. Struttura del database:
      ritiri/<id>  = {j: la scheda in JSON, t, by: chi l'ha compilata}        config/squadra = {j: responsabili, bloccati, proprietario}
      foto/<id>    = {d: JPEG in base64, t, da}
+     comunicazioni/<id> = {j: {testo, by, t} in JSON, t, by}  (le scrive chiunque; le cancella chi le ha scritte o un responsabile)
      autorizzati/<email con le virgole> = {nome, email, admin, venditore, meccanico, proprietario, bloccato}  (chi può entrare e i suoi gruppi)
-     utenti/<uid> = {nome, email}  (scritto da ciascuno al primo accesso)
+     utenti/<uid> = {nome, email, nomeScelto, avatar}  (scritto da ciascuno: nome ed email a ogni accesso, nome scelto e foto dal suo profilo)
    Le schede si salvano come testo JSON: così tornano identiche (Firebase toglie le liste vuote). */
 (function () {
   firebase.initializeApp(window.FIREBASE_CONFIG);
@@ -28,7 +29,7 @@
       set: async body => {
         const v = { j: JSON.stringify(pulito(body)), t: TS };
         // chi ha compilato la scheda sta anche fuori dal testo: così le regole del database sanno di chi è
-        if (path === "ritiri" && body && body.by) v.by = body.by;
+        if ((path === "ritiri" || path === "comunicazioni") && body && body.by) v.by = body.by;
         await ref.child(id).set(v);
         if (path === "config" && id === "squadra") await sincronizzaSquadra(body);
       },
@@ -107,7 +108,7 @@
     can: async () => true, // le regole del database decidono chi può scrivere
     profiles: async ids => {
       const r = {};
-      (ids || []).forEach(id => { r[id] = { id, name: (utenti[id] && utenti[id].nome) || "" }; });
+      (ids || []).forEach(id => { r[id] = { id, name: nomeDi(id) }; });
       return r;
     },
     // la squadra: chi è entrato almeno una volta ed è ancora autorizzato (il proprietario lo vede solo lui)
@@ -116,9 +117,11 @@
       return Object.keys(utenti)
         .filter(u => utenti[u] && autorizzati[chiave(utenti[u].email)])
         .filter(u => sonoProp() || !pe || utenti[u].email !== pe)
-        .map(u => ({ id: u, name: utenti[u].nome || "" }));
+        .map(u => ({ id: u, name: nomeDi(u) }));
     }
   };
+  // il nome scelto da ciascuno nel suo profilo vale più di quello dell'invito
+  function nomeDi(id) { const u = utenti[id]; return (u && (u.nomeScelto || u.nome)) || ""; }
 
   /* ---------- foto: nel database, e poi salvate sul telefono ---------- */
   const PH = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -248,6 +251,9 @@
       return rt.ref("autorizzati/" + chiave(u.email)).update({ [campo]: !!val });
     },
     togliInvito: k => rt.ref("autorizzati/" + k).remove(),
+    // profilo: nome scelto e foto (piccola, dentro utenti/<uid>); ognuno può cambiare solo il suo
+    profilo: uid => { const u = utenti[uid]; return u ? { nome: u.nomeScelto || "", foto: u.avatar || "" } : null; },
+    setProfilo: (nome, foto) => rt.ref("utenti/" + me()).update({ nomeScelto: String(nome || "").slice(0, 40), avatar: String(foto || "") }),
     onChange: f => { ascolta.add(f); return () => ascolta.delete(f); }
   };
 
