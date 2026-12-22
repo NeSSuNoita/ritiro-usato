@@ -603,12 +603,33 @@ function visti(){
   return v;
 }
 const isNuovo = it => !!ME && loaded.rit && it.by !== ME && !it.arch && String(it.t || "") > visti().da && !visti().v.includes(it.id);
-const nuoviRitiri = () => (ME && loaded.rit) ? items().filter(isNuovo).length : 0;
+// visti() si chiama subito, anche con l'elenco vuoto: così la data di partenza è il primo ingresso e non il primo ritiro degli altri
+const nuoviRitiri = () => (ME && loaded.rit) ? (visti(), items().filter(isNuovo).length) : 0;
 function segnaVisto(id){
   if (!ME || !id) return;
   const v = visti(); if (v.v.includes(id)) return;
   v.v = v.v.filter(x => R[x]).concat(id);       // si tengono solo le schede che esistono ancora
   try { localStorage.setItem(vistiK(), JSON.stringify(v)); } catch (e) {}
+}
+
+/* Archivio: schede archiviate dagli altri dall'ultima volta che hai aperto l'archivio (si ricorda sul telefono) */
+const archVistoK = () => "ritiro-arch-visto:" + ME;
+function archVisto(){
+  let v = ""; try { v = localStorage.getItem(archVistoK()) || ""; } catch (e) {}
+  // la prima volta tutto quello che è già in archivio conta come visto
+  if (!v) { v = new Date().toISOString(); try { localStorage.setItem(archVistoK(), v); } catch (e) {} }
+  return v;
+}
+function nuoviArch(){
+  if (!ME || !loaded.rit) return 0;
+  const da = archVisto();
+  return allItems().filter(i => i.arch && i.archDa !== ME && String(i.archAt || "") > da).length;
+}
+function vistoArch(){
+  if (!ME) return;
+  // se l'orologio di chi ha archiviato è avanti vale la sua ora, altrimenti il numero non andrebbe via
+  const v = allItems().reduce((m, i) => i.arch && String(i.archAt || "") > m ? String(i.archAt) : m, new Date().toISOString());
+  try { localStorage.setItem(archVistoK(), v); } catch (e) {}
 }
 
 /* Comunicazioni: messaggi per tutta la squadra; li cancella chi li ha scritti o un responsabile */
@@ -1259,14 +1280,14 @@ function render(){
     <main>${body}</main>
     <nav class="tabs" id="tabs" aria-label="Sezioni">${navHtml(tab)}</nav>`;
 }
-// sezioni in basso: il numero rosso sui Ritiri conta quelli nuovi non ancora aperti; Comunicazioni diventa rossa se ce ne sono di nuove
+// sezioni in basso, numeri rossi come le notifiche: Ritiri = nuovi non ancora aperti; Archivio e Comunicazioni = arrivati dall'ultima visita
 function navHtml(tab){
-  const nr = nuoviRitiri(), nc = S.view === "com" ? 0 : comNuove();
+  const nr = nuoviRitiri(), na = S.view === "arch" ? 0 : nuoviArch(), nc = S.view === "com" ? 0 : comNuove();
   const cur = v => tab === v ? 'aria-current="page"' : "";
   return `<div>
       <button data-act="tab" data-v="list" ${cur("list")}><span class="tico">${icon(IC.list)}${nr ? `<span class="nbadge" aria-label="${nr} nuovi">${nr > 99 ? "99+" : nr}</span>` : ""}</span>Ritiri</button>
       ${canCreate() ? `<button data-act="tab" data-v="new" ${cur("new")}>${icon(IC.plus)}Nuovo ritiro</button>` : ""}
-      <button data-act="tab" data-v="arch" ${cur("arch")}>${icon(IC.archive)}Archivio</button>
+      <button data-act="tab" data-v="arch" ${cur("arch")}><span class="tico">${icon(IC.archive)}${na ? `<span class="nbadge" aria-label="${na} nuove">${na > 99 ? "99+" : na}</span>` : ""}</span>Archivio</button>
       <button data-act="tab" data-v="com" ${cur("com")} class="${nc ? "comnew" : ""}"><span class="tico">${icon(IC.msg)}${nc ? `<span class="nbadge" aria-label="${nc} nuove">${nc > 99 ? "99+" : nc}</span>` : ""}</span>Comunicazioni</button>
       <button data-act="tab" data-v="account" ${cur("account")}>${icon(IC.user)}Account</button>
     </div>`;
@@ -1284,7 +1305,7 @@ function softRender(){
   if (S.view === "com" && document.activeElement && document.activeElement.id === "com_t") { aggiornaTabs(); return; }
   if (S.view === "account" && S.pf) { aggiornaTabs(); return; }
   if (S.view === "list") { const l = $("list"); if (l && document.activeElement && document.activeElement.id === "q") { l.innerHTML = listItems(); aggiornaTabs(); return; } }
-  if (S.view === "arch") { const l = $("alist"); if (l && document.activeElement && document.activeElement.id === "qa") { l.innerHTML = listItems("arch"); return; } }
+  if (S.view === "arch") { const l = $("alist"); if (l && document.activeElement && document.activeElement.id === "qa") { l.innerHTML = listItems("arch"); aggiornaTabs(); return; } }
   if ($("ask") && $("ask").open) return;   // non ridisegnare mentre c'è una conferma aperta
   render();
 }
@@ -1341,6 +1362,7 @@ async function start(){
   db.collection("ritiri").onSnapshot(snap => {
     snap.docChanges().forEach(ch => { if (ch.type === "removed") delete R[ch.doc.id]; else R[ch.doc.id] = ch.doc.data(); });
     loaded.rit = true;
+    if (S.view === "arch") vistoArch();
     loadNames(Object.values(R).flatMap(r => [r.by, r.mec, r.modDa]));
     ready();
   }, () => { loaded.rit = true; toast("Non riesco a leggere i ritiri: ricarica la pagina.", true); ready(); });
@@ -1950,6 +1972,7 @@ function go(view){
   if (view === "list" || view === "arch") S.from = view;
   S.pf = false; S.pfFoto = undefined; S.pfNome = undefined;
   if (view === "com") vistoCom();
+  if (view === "arch") vistoArch();
   S.view = view; S.armed = null; S.swOpen = null; render(); window.scrollTo(0,0);
   if (TEAM === null && ((view === "account" && isCapo()) || view === "new" || view === "edit")) loadTeam();
 }
