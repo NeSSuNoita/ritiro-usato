@@ -244,6 +244,12 @@ input.up{text-transform:uppercase}
 .shot .cvb svg{width:18px;height:18px}
 .shot.cv .pic{border:3px solid var(--acc)}
 .shot.cv .lab{background:var(--acc)}
+/* foto extra: striscia che scorre di lato, con in fondo sempre il riquadro per aggiungerne un'altra */
+.extra{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+.extra .shot{flex:0 0 min(170px,62%);scroll-snap-align:start;align-content:start}
+.extra .pic{aspect-ratio:1/1}
+.extra .nuova .pic{border-color:var(--acc);align-content:center;gap:6px;color:var(--ink);font-weight:600}
+.extra .nuova .pic svg{width:34px;height:34px;color:var(--acc)}
 .err{color:var(--acc);font-size:14px}
 
 .profile{display:grid;gap:10px;justify-items:start}
@@ -482,6 +488,9 @@ const LOGO = `<svg class='lg' aria-hidden='true' viewBox='0 0 64 64'><circle cx=
 
 /* Stato dell'app */
 let S = {phase:"loading", view:"list", filter:"tutti", q:"", qa:"", from:"list", sel:null, draft:emptyDraft(), busy:"", armed:null, err:"", swOpen:null};
+// photos: prima i riquadri guidati (SHOTS), poi in coda le "Foto extra", senza buchi
+const MAX_EXTRA = 20;
+const nomeFoto = i => SHOTS[i] || `Foto extra ${i - SHOTS.length + 1}`;
 let photos = SHOTS.map(() => null);
 let db = null, user = null, assets = null, D = null, listening = false;
 let ME = "", OWNER = false, CANWRITE = null;
@@ -1019,9 +1028,12 @@ function viewNew(){
     </div>
     <div class="card"><h3>Foto</h3>
       <p class="small mut">${assets ? "Sotto ogni riquadro: la macchina fotografica scatta, l'immagine sceglie dalla galleria." : "Per caricare le foto serve il permesso di modifica: chiedilo a un responsabile."}</p>
-      <div class="addall"><label class="pb main${assets ? "" : " dis"}">${icon(IC.img)}Aggiungi più foto dalla galleria<input type="file" accept="image/*" multiple data-multi="1" ${assets ? "" : "disabled"}></label><span class="small mut" id="shotCount">${photos.filter(Boolean).length} di ${SHOTS.length}</span></div>
+      <div class="addall"><label class="pb main${assets ? "" : " dis"}">${icon(IC.img)}Aggiungi più foto dalla galleria<input type="file" accept="image/*" multiple data-multi="1" ${assets ? "" : "disabled"}></label><span class="small mut" id="shotCount">${contaFoto()}</span></div>
       <div class="shots" id="shots">${shotsHtml()}</div></div>
     <div class="card"><h3>Documenti e accessori</h3><p class="small mut">Tocca quelli che il proprietario della moto lascia: diventano arancioni.</p><div class="chk docsel">${DOCS.map((x,i) => `<button data-act="ddoc" data-i="${i}" aria-pressed="${d.docs.includes(i)}">${esc(x)}</button>`).join("")}</div></div>
+    <div class="card"><h3>Foto extra</h3>
+      <p class="small mut">Aggiungi tutte le foto che vuoi (fino a ${MAX_EXTRA}) e scorri di lato per vederle. Con la stellina scegli la copertina della scheda.</p>
+      <div class="extra" id="extra" tabindex="0" aria-label="Foto extra">${extraHtml()}</div></div>
     <div class="actions"><button class="primary" data-act="save" ${S.busy ? "disabled" : ""}>${S.busy ? esc(S.busy) : ed ? "Salva modifiche" : "Salva ritiro"}</button>${S.busy ? "" : ed ? `<button data-act="editcancel">Annulla</button>` : !draftEmpty() ? `<button data-act="reset">Ricomincia</button>` : ""}<span class="err" id="err" role="alert">${esc(S.err)}</span></div>
     <p class="small mut">${ed ? "Le modifiche valgono solo quando tocchi Salva modifiche. Se l'app si chiude per sbaglio, riapri la scheda e tocca Modifica: le ritrovi." : "Quello che scrivi si salva da solo sul telefono: se l'app si chiude per sbaglio, lo ritrovi qui."}</p>`;
 }
@@ -1056,24 +1068,40 @@ function pcRow(k, l, v){
   return `<div class="pcrow" id="pcrow_${k}"><div class="pctop"><span>${l}</span><span class="pcv ${set ? b.k : ""}">${set ? `${v}% · ${ESN[b.e]}` : "Non controllato"}</span></div>
     <div class="pcl"><input type="range" min="0" max="100" step="5" value="${set ? v : 100}" class="pcr${set ? " " + b.k : " unset"}" data-pc="${k}" aria-label="${l}: percentuale">${set ? `<button class="pcx" data-act="pcx" data-k="${k}" aria-label="Togli la percentuale di ${l}">Togli</button>` : ""}</div></div>`;
 }
+const contaFoto = () => `${photos.slice(0, SHOTS.length).filter(Boolean).length} di ${SHOTS.length}`;
 function refreshShots(){
   const s = $("shots"); if (s) s.innerHTML = shotsHtml();
-  const c = $("shotCount"); if (c) c.textContent = `${photos.filter(Boolean).length} di ${SHOTS.length}`;
+  const x = $("extra"); if (x) { const l = x.scrollLeft; x.innerHTML = extraHtml(); x.scrollLeft = l; }
+  const c = $("shotCount"); if (c) c.textContent = contaFoto();
 }
-function shotsHtml(){
-  return SHOTS.map((n,i) => {
-    const p = photos[i];
-    const dis = assets ? "" : " dis", off = assets ? "" : "disabled";
-    const isCv = p && i === coverSlot();
-    return `<div class="shot${p ? " has" : ""}${isCv ? " cv" : ""}">
+const upHtml = p => p.st === "up" ? `<span class="upst"><span class="spin dk" aria-hidden="true"></span>Carico…</span>` : p.st === "err" ? `<span class="upst bad">Non caricata: riprovo al salvataggio</span>` : "";
+// caricamento finito: si cambia solo la scritta sulla foto. Ridisegnare i riquadri farebbe perdere
+// lo scatto successivo, se nel frattempo è già aperta la macchina fotografica
+function statoFoto(p){
+  const i = photos.indexOf(p); if (i < 0) return;
+  const el = document.querySelector(`.shot[data-n="${i}"] .pic`); if (!el) return;
+  const u = el.querySelector(".upst"); if (u) u.remove();
+  el.insertAdjacentHTML("beforeend", upHtml(p));
+}
+function shotTile(i){
+  const n = nomeFoto(i), p = photos[i], nuova = !p && i >= SHOTS.length;
+  const dis = assets ? "" : " dis", off = assets ? "" : "disabled";
+  const isCv = p && i === coverSlot();
+  return `<div class="shot${p ? " has" : ""}${isCv ? " cv" : ""}${nuova ? " nuova" : ""}" data-n="${i}">
       ${p ? `<button class="cvb" data-act="cover" data-i="${i}" aria-pressed="${!!isCv}" aria-label="Usa come copertina: ${esc(n)}" title="Copertina">${icon(IC.star)}</button>` : ""}
-      <div class="pic">${p ? `<img src="${esc(p.url)}" alt="${esc(n)}"><span class="lab">${isCv ? "Copertina" : esc(n)}</span>${p.st === "up" ? `<span class="upst"><span class="spin dk" aria-hidden="true"></span>Carico…</span>` : p.st === "err" ? `<span class="upst bad">Non caricata: riprovo al salvataggio</span>` : ""}` : `<span>${esc(n)}</span>`}</div>
+      <div class="pic">${p ? `<img src="${esc(p.url)}" alt="${esc(n)}"><span class="lab">${isCv ? "Copertina" : esc(n)}</span>${upHtml(p)}` : nuova ? `${icon(IC.plus)}<span>Aggiungi nuova foto</span>` : `<span>${esc(n)}</span>`}</div>
       <div class="sbtn">
         <label class="pb ico${dis}" title="Scatta">${icon(IC.cam)}<input type="file" accept="image/*" capture="environment" data-shot="${i}" aria-label="Scatta foto: ${esc(n)}" ${off}></label>
         <label class="pb ico${dis}" title="Galleria">${icon(IC.img)}<input type="file" accept="image/*" data-shot="${i}" aria-label="Scegli dalla galleria: ${esc(n)}" ${off}></label>
       </div>
       ${p ? `<button class="rm" data-act="rmshot" data-i="${i}">Togli</button>` : ""}</div>`;
-  }).join("");
+}
+function shotsHtml(){ return SHOTS.map((n, i) => shotTile(i)).join(""); }
+// le foto extra già messe e, dopo l'ultima, un riquadro vuoto per la prossima
+function extraHtml(){
+  let h = "";
+  for (let i = SHOTS.length; i < photos.length; i++) h += shotTile(i);
+  return photos.length < SHOTS.length + MAX_EXTRA ? h + shotTile(photos.length) : h;
 }
 
 function viewAccount(){
@@ -1202,8 +1230,8 @@ function navHtml(tab){
       <button data-act="tab" data-v="list" ${cur("list")}><span class="tico">${icon(IC.list)}${nr ? `<span class="nbadge" aria-label="${nr} nuovi">${nr > 99 ? "99+" : nr}</span>` : ""}</span>Ritiri</button>
       ${canCreate() ? `<button data-act="tab" data-v="new" ${cur("new")}>${icon(IC.plus)}Nuovo ritiro</button>` : ""}
       <button data-act="tab" data-v="arch" ${cur("arch")}>${icon(IC.archive)}Archivio</button>
-      <button data-act="tab" data-v="account" ${cur("account")}>${icon(IC.user)}Account</button>
       <button data-act="tab" data-v="com" ${cur("com")} class="${nc ? "comnew" : ""}"><span class="tico">${icon(IC.msg)}${nc ? `<span class="nbadge" aria-label="${nc} nuove">${nc > 99 ? "99+" : nc}</span>` : ""}</span>Comunicazioni</button>
+      <button data-act="tab" data-v="account" ${cur("account")}>${icon(IC.user)}Account</button>
     </div>`;
 }
 function aggiornaTabs(){
@@ -1375,16 +1403,31 @@ function draftFrom(r){
   const dn = r.danni || {};
   d.danni = {s: (dn.s || []).map(p => p.slice()), d: (dn.d || []).map(p => p.slice())};
   d.pc = Object.assign({}, r.pc); d.es = Object.assign({}, r.es); d.dich = Object.assign({}, r.dich);
-  const cf = (r.foto || []).find(f => f.id === r.cop);
-  d.cop = cf && cf.slot != null ? cf.slot : null;
+  const ci = r.cop ? photosFrom(r).findIndex(p => p && p.id === r.cop) : -1;
+  d.cop = ci < 0 ? null : ci;
   return d;
 }
 function photosFrom(r){
   const ph = SHOTS.map(() => null);
   (r.foto || []).forEach(f => {
-    let i = f.slot != null && f.slot >= 0 && f.slot < SHOTS.length && !ph[f.slot] ? f.slot : ph.findIndex(x => !x);
-    if (i >= 0) ph[i] = {id: f.id, th: f.th, url: blob(f.th || f.id), st: "ok", old: true};
+    const v = {id: f.id, th: f.th, url: blob(f.th || f.id), st: "ok", old: true};
+    if (f.slot >= SHOTS.length) { ph.push(v); return; }   // foto extra: in coda
+    const i = f.slot != null && f.slot >= 0 && !ph[f.slot] ? f.slot : ph.findIndex(x => !x);
+    if (i >= 0) ph[i] = v; else ph.push(v);
   });
+  return ph;
+}
+// foto di una bozza salvata sul telefono; le extra non ancora caricate mancano, quindi si ricompatta e si sposta anche la copertina
+function photosFromDraft(x){
+  const ph = SHOTS.map(() => null), c = x.d.cop;
+  let cop = c != null && c < SHOTS.length ? c : null;
+  (x.p || []).forEach(p => {
+    if (!p || !p.id || !(p.i >= 0)) return;
+    const v = {id: p.id, th: p.th, url: blob(p.th || p.id), st: "ok", old: !!p.o};
+    if (p.i < SHOTS.length) ph[p.i] = v;
+    else { if (p.i === c) cop = ph.length; ph.push(v); }
+  });
+  S.draft.cop = cop;
   return ph;
 }
 function startEdit(id){
@@ -1396,8 +1439,7 @@ function startEdit(id){
   if (x && x.id === id && x.d) {
     // modifiche lasciate a metà (app chiusa o cambiato sezione): si riprendono
     S.draft = Object.assign(emptyDraft(), x.d);
-    photos = SHOTS.map(() => null);
-    (x.p || []).forEach(p => { if (p && p.id && p.i >= 0 && p.i < SHOTS.length) photos[p.i] = {id: p.id, th: p.th, url: blob(p.th || p.id), st: "ok", old: !!p.o}; });
+    photos = photosFromDraft(x);
     S.editDrop = Array.isArray(x.drop) ? x.drop : [];
     toast("Ho ritrovato le modifiche che non avevi salvato.");
   } else {
@@ -1410,7 +1452,7 @@ function startEdit(id){
 function leaveEdit(keep){
   if (!S.editId) return;
   if (keep) persistDraft(); else clearDraft();
-  photos.forEach(p => { if (p && p.url && p.url.startsWith("blob:")) URL.revokeObjectURL(p.url); });
+  photos.forEach(p => { if (p && p.file) URL.revokeObjectURL(p.url); });
   S.editId = null; S.editDrop = []; S.err = "";
   S.draft = emptyDraft(); photos = SHOTS.map(() => null);
   restoreDraft(true);
@@ -1431,8 +1473,7 @@ function restoreDraft(quiet){
   try { x = JSON.parse(localStorage.getItem(DKEY()) || "null"); } catch (e) {}
   if (!x || !x.d || !draftEmpty()) return;
   S.draft = Object.assign(emptyDraft(), JSON.parse(JSON.stringify(x.d)));
-  photos = SHOTS.map(() => null);
-  (x.p || []).forEach(p => { if (p && p.id && p.i >= 0 && p.i < SHOTS.length) photos[p.i] = {id: p.id, th: p.th, url: blob(p.th || p.id), st: "ok"}; });
+  photos = photosFromDraft(x);
   if (draftEmpty() || quiet) return;
   toast("Ho ritrovato la scheda che stavi compilando: è in Nuovo ritiro.");
   if (S.view === "new") render();
@@ -1443,10 +1484,14 @@ window.addEventListener("pagehide", () => { if (draftT) persistDraft(); });
 
 /* Foto: si caricano appena scattate, così non si perdono se l'app si chiude */
 function addPhoto(i, file){
+  if (i > photos.length) i = photos.length;
+  const extra = i >= SHOTS.length && !photos[i];
   if (photos[i]) dropPhoto(photos[i]);
   const p = {file, url: URL.createObjectURL(file), st: "up"};
   photos[i] = p; refreshShots();
-  p.prom = uploadPhoto(p).then(() => { if (photos[i] === p) { refreshShots(); saveDraft(); } });
+  // dopo una foto extra si scorre fino al riquadro vuoto per la prossima
+  if (extra) { const x = $("extra"); if (x) x.scrollLeft = x.scrollWidth; }
+  p.prom = uploadPhoto(p).then(() => { if (photos.includes(p)) { statoFoto(p); saveDraft(); } });
 }
 async function uploadPhoto(p){
   if (!assets) { p.st = "err"; return; }
@@ -1463,7 +1508,7 @@ function dropPhoto(p){
   // durante una modifica le foto già salvate nella scheda si cancellano solo quando si salvano le modifiche
   if (p.old) { p.gone = true; if (S.editId && p.id) { S.editDrop = (S.editDrop || []).concat({id: p.id, th: p.th || ""}); } return; }
   p.gone = true;
-  if (p.url && p.url.startsWith("blob:")) URL.revokeObjectURL(p.url);
+  if (p.file) URL.revokeObjectURL(p.url);   // solo gli indirizzi creati qui: quelli di Firebase servono ancora alle altre schermate
   if (p.id && assets) { Promise.resolve().then(() => assets.delete(p.id)).catch(() => {}); if (p.th) Promise.resolve().then(() => assets.delete(p.th)).catch(() => {}); }
 }
 
@@ -1486,7 +1531,7 @@ async function save(){
     for (const x of list) {
       if (x.p.prom) await x.p.prom;
       if (x.p.st === "err" && x.p.file) await uploadPhoto(x.p);
-      if (x.p.st === "ok" && x.p.id) foto.push({slot: x.i, label: SHOTS[x.i], id: x.p.id, th: x.p.th});
+      if (x.p.st === "ok" && x.p.id) foto.push({slot: x.i, label: nomeFoto(x.i), id: x.p.id, th: x.p.th});
       else failed++;
     }
     const cs = coverSlot(), cf = foto.find(x => x.slot === cs) || foto[0];
@@ -1529,7 +1574,7 @@ async function save(){
     if (cf) doc.cop = cf.id;
     await db.collection("ritiri").doc(id).set(doc);
     R[id] = doc;
-    photos.forEach(p => { if (p && p.url && p.url.startsWith("blob:")) URL.revokeObjectURL(p.url); });
+    photos.forEach(p => { if (p && p.file) URL.revokeObjectURL(p.url); });
     photos = SHOTS.map(() => null); S.draft = emptyDraft(); S.busy = "";
     clearDraft();
     toast(failed ? `Scheda salvata, ma ${failed} foto non sono state caricate.` : "Ritiro salvato.", !!failed);
@@ -1920,7 +1965,13 @@ document.addEventListener("click", e => {
       toast("Copertina cambiata: è la foto che si vede nell'elenco.");
     }).catch(() => toast("Non salvato: controlla la connessione.", true)).finally(() => { S.busy = ""; if (S.view === "detail") render(); });
   }
-  else if (a === "rmshot") { const i = +b.dataset.i; if (photos[i]) dropPhoto(photos[i]); photos[i] = null; refreshShots(); saveDraft(); }
+  else if (a === "rmshot") { const i = +b.dataset.i; if (photos[i]) dropPhoto(photos[i]);
+    if (i < SHOTS.length) photos[i] = null;
+    else {   // foto extra: si chiude il buco e la copertina segue la sua foto
+      photos.splice(i, 1);
+      const c = S.draft.cop; if (c === i) S.draft.cop = null; else if (c > i) S.draft.cop = c - 1;
+    }
+    refreshShots(); saveDraft(); }
   else if (a === "reset") {
     ask("Vuoi ricominciare da capo?", "Tutto quello che hai scritto in questa scheda e le foto aggiunte verranno tolti.", "Sì, ricomincia", true).then(ok => {
       if (!ok) return;
@@ -2051,11 +2102,11 @@ document.addEventListener("change", e => {
     // riempie i riquadri vuoti, in ordine
     const files = [...t.files];
     let put = 0;
-    for (let i = 0; i < photos.length && put < files.length; i++) {
+    for (let i = 0; i < SHOTS.length && put < files.length; i++) {
       if (!photos[i]) { addPhoto(i, files[put]); put++; }
     }
     t.value = "";
-    if (put < files.length) toast(`Aggiunte ${put} foto: il massimo è ${SHOTS.length}, le altre ${files.length - put} sono rimaste fuori.`, true);
+    if (put < files.length) toast(`Aggiunte ${put} foto: i riquadri sono ${SHOTS.length}, le altre ${files.length - put} sono rimaste fuori. Puoi metterle in Foto extra, in fondo.`, true);
     else toast(`Aggiunte ${put} foto. Puoi cambiarle dai pulsanti sotto ogni riquadro.`);
   }
 });
