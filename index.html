@@ -142,7 +142,9 @@ button.who:hover .nm{text-decoration:underline}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px}
 .card h3{font-size:24px}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.kv div{display:grid}
+.kv.due{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kv div{display:grid;align-content:start}
+.kv .dadef{font-size:13px;color:var(--mut)}
 .kv span{font-size:13px;color:var(--mut)}
 .kv b{font-weight:600;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .tags{display:flex;flex-wrap:wrap;gap:6px}
@@ -1078,9 +1080,9 @@ function viewDetail(){
       </div>
     </div>
     <div class="card"><h3>Veicolo</h3>
-      <div class="kv">
+      <div class="kv due">
         ${it.mod ? `<div><span>Data di valutazione</span><b>${esc(dataIt(it.data) || "-")}</b></div>` : ""}
-        ${it.stato === "Ritirata" ? `<div><span>Data di ritiro</span><b>${esc(dataRitiro(it) || "-")}</b></div>` : ""}
+        <div><span>Data di ritiro</span>${it.stato === "Ritirata" ? `<b>${esc(dataRitiro(it) || "-")}</b>` : `<i class="dadef">da definire</i>`}</div>
         <div><span>${it.mod ? "Immatricolazione" : "Anno"}</span><b>${esc(immTxt(it.anno) || "-")}</b></div>
         <div><span>Km</span><b>${esc(kmTxt(it.km) || "-")}</b></div>
         <div><span>Targa</span><b>${esc(it.targa || "-")}</b></div>
