@@ -1244,10 +1244,10 @@ function viewAccount(){
     items().forEach(i => { if (i.by && !ids.includes(i.by)) ids.push(i.by); });
     CFG.capi.concat(CFG.bloccati, CFG.proprietario ? [CFG.proprietario] : []).forEach(id => { if (!ids.includes(id)) ids.push(id); });
     if (ME && !ids.includes(ME)) ids.unshift(ME);
-    // il proprietario dell'app lo vede solo lui stesso: per gli altri non compare nella squadra
-    if (!OWNER && CFG.proprietario) { const k = ids.indexOf(CFG.proprietario); if (k >= 0) ids.splice(k, 1); }
-    // dall'alto: responsabile principale, proprietario (lo vede solo lui), responsabili, venditori, meccanici, sola consultazione, accesso tolto; a parità per nome
-    const posto = id => { const g = ruoli(id); return g.prop ? 1 : CFG.bloccati.includes(id) ? 6 : g.p ? 0 : g.r ? 2 : g.v ? 3 : g.m ? 4 : 5; };
+    // il proprietario dell'app non compare nella squadra, nemmeno a se stesso (lo ha chiesto Luca)
+    [CFG.proprietario, OWNER ? ME : ""].forEach(id => { const k = id ? ids.indexOf(id) : -1; if (k >= 0) ids.splice(k, 1); });
+    // dall'alto: responsabile principale, responsabili, venditori, meccanici, sola consultazione, accesso tolto; a parità per nome
+    const posto = id => { const g = ruoli(id); return CFG.bloccati.includes(id) ? 5 : g.p ? 0 : g.r ? 1 : g.v ? 2 : g.m ? 3 : 4; };
     ids.sort((a, b) => posto(a) - posto(b) || nameOf(a).localeCompare(nameOf(b), "it"));
     const row = id => {
       const self = id === ME, blocked = CFG.bloccati.includes(id), g = ruoli(id);
@@ -1273,7 +1273,12 @@ function viewAccount(){
       const role = blocked && !prop ? "Accesso tolto" : gruppiHtml(id);
       return `<div class="mrow">${avHtml(id, blocked && !prop ? "lv-0" : livello(id))}<span class="mi"><b>${esc(nameOf(id))}</b><span class="small mut">${role} · ${items().filter(i => i.by === id).length} ritiri</span></span><span class="mbtn">${btn}</span>${grp}</div>`;
     };
-    team = `<div class="card"><h3>Squadra</h3>
+    // il proprietario ha un riquadro suo, sopra la squadra: lo vede solo lui
+    const propCard = OWNER ? `<div class="card"><h3>Proprietario dell'app</h3>
+        <div class="team"><div class="mrow">${avHtml(ME, livello(ME))}<span class="mi"><b>${esc(me)}</b><span class="small mut"><span class="gt-r">Proprietario</span> · ${mine} ritiri</span></span><span class="mbtn"><span class="small mut">Sei tu</span></span></div></div>
+        <p class="small mut">Questo riquadro lo vedi solo tu: nella squadra non compari.</p>
+      </div>` : "";
+    team = propCard + `<div class="card"><h3>Squadra</h3>
         ${TEAM === null ? `<p class="mut small">Carico la squadra…</p>` : ""}
         <div class="team">${ids.map(row).join("")}</div>
         <p class="small mut">Tocca i gruppi per accenderli o spegnerli: una persona può averne più di uno. Solo il responsabile principale può nominare o togliere gli altri responsabili; nessuno può togliersi da responsabile da solo. "Togli accesso" blocca subito la persona nell'app, ma le sue schede restano. ${FB ? "Con «Riattiva» può rientrare." : OWNER ? "Per toglierle anche il link, rimuovila da Condividi." : "Per toglierle anche il link, chi gestisce l'app deve rimuoverla da Condividi."}</p>
