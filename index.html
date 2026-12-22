@@ -1212,7 +1212,11 @@ ${OWNER ? `
         <input id="pf_nome" maxlength="40" autocomplete="name" value="${esc(S.pfNome !== undefined ? S.pfNome : (p.nome || me))}"></label>
       <p class="small mut" style="margin:0">La foto e il nome compaiono a tutta la squadra, sulle schede e nell'elenco.</p>
       <div class="pfbtn"><button class="primary" data-act="pfsave" ${S.busy ? "disabled" : ""}>${S.busy === "pf" ? "Salvo…" : "Salva profilo"}</button><button data-act="pfcanc">Annulla</button></div>
-    </div>`;
+    </div>${FB && FB.esci ? `<div class="card pfbig">
+      <p class="small mut" style="margin:0;overflow-wrap:anywhere">Sei entrato come <b>${esc(FB.email())}</b></p>
+      <button class="danger" data-act="esci" ${S.busy ? "disabled" : ""}>${S.armed === "esci" ? "Conferma: esci" : "Esci dall'account"}</button>
+      <p class="small mut" style="margin:0">L'app si chiude e torna alla schermata di accesso: si può rientrare con lo stesso account o con un altro. Le schede salvate restano.</p>
+    </div>` : ""}`;
   }
   return `<div class="card profile">
       <button class="avbtn" data-act="profilo" aria-label="Cambia foto e nome">${avHtml(ME, livello(ME))}</button>
@@ -1975,6 +1979,16 @@ document.addEventListener("click", e => {
   else if (a === "pfcanc") { S.pf = false; S.pfFoto = undefined; S.pfNome = undefined; render(); }
   else if (a === "pfnofoto") { S.pfNome = ($("pf_nome") || {}).value; S.pfFoto = ""; render(); }
   else if (a === "pfsave") salvaProfilo();
+  else if (a === "esci" && FB) {
+    // due tocchi per uscire; il nome che si stava scrivendo non si perde al primo
+    if (S.armed !== "esci") {
+      S.pfNome = ($("pf_nome") || {}).value; S.armed = "esci"; render();
+      setTimeout(() => { if (S.armed === "esci") { S.armed = null; if (S.view === "account" && S.pf) { S.pfNome = ($("pf_nome") || {}).value; render(); } } }, 4000);
+      return;
+    }
+    S.armed = null; if (draftT) persistDraft();
+    FB.esci().catch(() => toast("Non riuscito: riprova.", true));
+  }
   // comunicazioni
   else if (a === "comsend") inviaCom();
   else if (a === "comdel") {

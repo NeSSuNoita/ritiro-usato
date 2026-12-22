@@ -266,6 +266,9 @@
     // profilo: nome scelto e foto (piccola, dentro utenti/<uid>); ognuno può cambiare solo il suo
     profilo: uid => { const u = utenti[uid]; return u ? { nome: u.nomeScelto || "", foto: u.avatar || "" } : null; },
     setProfilo: (nome, foto) => rt.ref("utenti/" + me()).update({ nomeScelto: String(nome || "").slice(0, 40), avatar: String(foto || "") }),
+    // uscita: si dimentica l'accesso su questo telefono e si riparte dalla schermata di login
+    email: () => (auth.currentUser && auth.currentUser.email) || "",
+    esci: async () => { await auth.signOut(); location.reload(); },
     onChange: f => { ascolta.add(f); return () => ascolta.delete(f); }
   };
 
