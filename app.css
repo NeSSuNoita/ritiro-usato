@@ -6,7 +6,24 @@
 #login h1{margin:0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:38px;text-transform:uppercase;letter-spacing:.02em;line-height:1}
 #login .login-rug{display:block;width:min(230px,70vw);height:auto;margin:4px 0 6px}
 #login .login-txt{margin:0;font-size:16px;color:#b9c0c7;line-height:1.45}
-#loginGoogle{font:inherit;font-size:17px;font-weight:600;width:100%;min-height:52px;border:0;border-radius:12px;background:#ff6d51;color:#15181b;cursor:pointer}
+#login{overflow:auto;align-items:safe center}
+#login [hidden]{display:none!important}
+#login .lg-p{display:grid;gap:12px;width:100%}
+#login .lg-b{font:inherit;font-size:17px;font-weight:600;width:100%;min-height:52px;border:0;border-radius:12px;background:#ff6d51;color:#15181b;cursor:pointer}
+#login .lg-2{background:transparent;color:#eef0f2;border:1.5px solid #6d767f}
+#login .lg-b:disabled{opacity:.6}
+#login .lg-l{font:inherit;font-size:16px;min-height:44px;padding:4px 8px;border:0;background:none;color:#eef0f2;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#login label{display:grid;gap:5px;text-align:left;font-size:15px;color:#b9c0c7}
+#login label input:not([type=checkbox]){font:inherit;font-size:17px;width:100%;box-sizing:border-box;min-height:50px;padding:8px 14px;border:1.5px solid #6d767f;border-radius:12px;background:#22272c;color:#eef0f2}
+#login .lg-v{display:flex;align-items:center;gap:8px;min-height:36px}
+#login .lg-vv{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+/* con la tastiera aperta serve spazio: nella schermata email resta solo il logo piccolo */
+#login:has(#lgEmail:not([hidden])) .lg{display:none}
+#login:has(#lgEmail:not([hidden])) h1{font-size:30px}
+#login:has(#lgEmail:not([hidden])) .login-rug{width:150px;margin:0}
+#login:has(#lgEmail:not([hidden])) .lg-l{min-height:40px;margin-top:-6px}
+#login .lg-v input{width:22px;height:22px;min-height:0;margin:0;accent-color:#ff6d51}
+#login b{color:#eef0f2;overflow-wrap:anywhere}
 #loginMsg{min-height:1.3em;margin:0;font-size:15px;color:#ffb4a5}
 .fb-zoom{position:fixed;inset:0;z-index:1001;background:rgba(0,0,0,.92);display:grid;place-items:center;padding:56px 8px 16px}
 .fb-zoom img{max-width:100%;max-height:100%;object-fit:contain}

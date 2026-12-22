@@ -1,4 +1,4 @@
-/* Ritiro moto usato – versione per telefono: login con Google (Firebase) e "ponte" verso il Realtime Database.
+/* Ritiro moto usato – versione per telefono: login con Google o con email e password (Firebase) e "ponte" verso il Realtime Database.
    La pagina è la stessa di claude.ai e chiede claude.use("db" | "user" | "assets" | "dictation"):
    qui le stesse richieste le serve Firebase. Struttura del database:
      ritiri/<id>  = {j: la scheda in JSON, t, by: chi l'ha compilata, a: {at, da} se è archiviata}        config/squadra = {j: responsabili, bloccati, proprietario}
@@ -279,10 +279,105 @@
     s.textContent = document.getElementById("main-js").textContent;
     document.body.appendChild(s);
   }
-  const msg = t => { document.getElementById("loginMsg").textContent = t; };
+  const msg = t => { const p = document.getElementById("loginMsg"); p.textContent = t; if (t) p.scrollIntoView({ block: "nearest" }); };
   const primo = (r, fn) => new Promise(res => { let f = true; r.on("value", s => { fn(s.val() || {}); if (f) { f = false; res(); } else avvisa(); }, () => res()); });
 
+  /* ---------- login con email e password ----------
+     Si entra solo con l'indirizzo confermato (link nell'email): lo chiedono anche le regole del database,
+     così nessuno può entrare scrivendo l'email di un altro. */
+  const el = id => document.getElementById(id);
+  const mostra = q => ["lgScelta", "lgEmail", "lgVerifica"].forEach(p => { el(p).hidden = p !== q; });
+  const ERR = {
+    "auth/invalid-email": "Scrivi un indirizzo email valido.",
+    "auth/missing-email": "Scrivi il tuo indirizzo email.",
+    "auth/weak-password": "La password è troppo semplice: usa almeno 8 caratteri.",
+    "auth/password-does-not-meet-requirements": "La password è troppo semplice: usa almeno 8 caratteri, con lettere e numeri.",
+    "auth/email-already-in-use": "Questo indirizzo ha già un accesso. Se di solito entri con Google usa quello, altrimenti tocca «Password dimenticata?».",
+    "auth/account-exists-with-different-credential": "Questo indirizzo entra con email e password.",
+    "auth/too-many-requests": "Troppi tentativi: aspetta qualche minuto e riprova.",
+    "auth/network-request-failed": "Non c'è rete: controlla la connessione e riprova.",
+    "auth/user-disabled": "Questo accesso è stato disattivato.",
+    "auth/operation-not-allowed": "L'accesso con email non è ancora attivo."
+  };
+  ["invalid-credential", "invalid-login-credentials", "wrong-password", "user-not-found"].forEach(c => {
+    ERR["auth/" + c] = "Email o password non corrette. Se non hai ancora una password, tocca «È la prima volta?».";
+  });
+  const errore = e => ERR[(e && e.code) || ""] || "Accesso non riuscito, riprova.";
+  const daConfermare = u => !u.emailVerified && (u.providerData || []).some(p => p && p.providerId === "password");
+  // "Resta collegato": acceso = l'accesso si ricorda sul telefono; spento = vale finché non si chiude l'app
+  const restaCollegato = si => auth.setPersistence(firebase.auth.Auth.Persistence[si ? "LOCAL" : "SESSION"]);
+  const mandaConferma = u => u.sendEmailVerification({ url: window.FB_APP.link });
+
+  function loginEmail() {
+    let nuovo = false, occupato = false;
+    auth.languageCode = "it"; // le email di conferma e di nuova password arrivano in italiano
+    const modo = n => {
+      nuovo = n;
+      el("lgTxt").textContent = n ? "Scrivi l'email con cui ti ha autorizzato il responsabile e scegli una password di almeno 8 caratteri." : "Entra con la tua email e la password che hai scelto.";
+      el("lgVai").textContent = n ? "Crea la password" : "Entra";
+      el("lgCambia").textContent = n ? "Hai già la password? Entra" : "È la prima volta? Crea la password";
+      el("lgPw").autocomplete = n ? "new-password" : "current-password";
+      el("lgPersa").hidden = n;
+    };
+    // un'operazione alla volta: due tocchi veloci non mandano due richieste
+    const fai = async (attesa, fn) => {
+      if (occupato) return;
+      occupato = true; el("lgVai").disabled = true; msg(attesa);
+      try { await fn(); }
+      catch (e) {
+        if (e && e.code === "auth/email-already-in-use") modo(false); // così si vede «Password dimenticata?»
+        msg(errore(e));
+      }
+      occupato = false; el("lgVai").disabled = false;
+    };
+    const mail = () => el("lgMail").value.trim().toLowerCase();
+    modo(false);
+    el("loginEmail").addEventListener("click", () => { msg(""); modo(false); mostra("lgEmail"); el("lgMail").focus(); });
+    el("lgCambia").addEventListener("click", () => { msg(""); modo(!nuovo); });
+    el("lgIndietro").addEventListener("click", () => { msg(""); el("lgPw").value = ""; restaCollegato(true).catch(() => {}); mostra("lgScelta"); });
+    el("lgVedi").addEventListener("change", e => { el("lgPw").type = e.target.checked ? "text" : "password"; });
+    el("lgEmail").closest("form").addEventListener("submit", e => {
+      e.preventDefault();
+      if (el("lgEmail").hidden) return;
+      const m = mail(), p = el("lgPw").value;
+      if (!m) return msg("Scrivi il tuo indirizzo email.");
+      if (!p) return msg("Scrivi la password.");
+      if (nuovo && p.length < 8) return msg("La password deve avere almeno 8 caratteri.");
+      fai(nuovo ? "Un momento…" : "Accesso in corso…", async () => {
+        await restaCollegato(el("lgResta").checked);
+        if (!nuovo) { await auth.signInWithEmailAndPassword(m, p); el("lgPw").value = ""; return; }
+        const r = await auth.createUserWithEmailAndPassword(m, p);
+        el("lgPw").value = "";
+        try { await mandaConferma(r.user); msg(""); } catch (x) { msg("L'email di conferma non è partita: tocca «Rimanda l'email»."); }
+      });
+    });
+    el("lgPersa").addEventListener("click", () => {
+      const m = mail();
+      if (!m) { msg("Scrivi qui sopra la tua email, poi tocca di nuovo «Password dimenticata?»."); el("lgMail").focus(); return; }
+      fai("Un momento…", async () => {
+        try { await auth.sendPasswordResetEmail(m, { url: window.FB_APP.link }); }
+        catch (e) { if (!e || e.code !== "auth/user-not-found") throw e; }
+        msg(`Se ${m} ha già un accesso, tra poco riceve un'email per scegliere una nuova password. Guarda anche nello spam.`);
+      });
+    });
+    // dopo il link di conferma: si rilegge l'account e si riparte con il permesso aggiornato
+    const controlla = async avvisa => {
+      const u = auth.currentUser;
+      if (!u || !daConfermare(u)) return;
+      await u.reload();
+      if (auth.currentUser.emailVerified) { msg("Accesso in corso…"); await auth.currentUser.getIdToken(true); location.reload(); }
+      else if (avvisa) msg("L'indirizzo non risulta ancora confermato: apri l'email e tocca il link.");
+    };
+    el("lgFatto").addEventListener("click", () => fai("Controllo…", () => controlla(true)));
+    el("lgRimanda").addEventListener("click", () => fai("Un momento…", async () => { await mandaConferma(auth.currentUser); msg("Email mandata di nuovo."); }));
+    el("lgAltro").addEventListener("click", () => { msg(""); auth.signOut(); });
+    // tornando nell'app dopo aver toccato il link si entra da soli
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && !el("lgVerifica").hidden) controlla(false).catch(() => {}); });
+    return controlla;
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
+    const controlla = loginEmail();
     const google = new firebase.auth.GoogleAuthProvider();
     google.setCustomParameters({ prompt: "select_account" });
     document.getElementById("loginGoogle").addEventListener("click", async () => {
@@ -291,12 +386,18 @@
       catch (err) {
         // finestra bloccata (succede nelle app installate): si passa alla pagina di Google e si torna qui
         if (err && /popup-blocked|operation-not-supported|popup-closed-by-browser/.test(err.code || "")) { await auth.signInWithRedirect(google); return; }
-        msg(err && err.code === "auth/popup-closed-by-user" ? "" : "Accesso non riuscito, riprova.");
+        msg(err && err.code === "auth/popup-closed-by-user" ? "" : errore(err));
       }
     });
-    auth.getRedirectResult().catch(() => msg("Accesso non riuscito, riprova."));
+    auth.getRedirectResult().catch(e => msg(errore(e)));
     auth.onAuthStateChanged(async u => {
-      if (!u) { document.getElementById("login").hidden = false; return; }
+      if (!u) { restaCollegato(true).catch(() => {}); mostra("lgScelta");document.getElementById("login").hidden = false; return; }
+      if (daConfermare(u)) {
+        // password creata ma indirizzo non ancora confermato: si aspetta il link dell'email
+        el("lgA").textContent = u.email; mostra("lgVerifica"); el("login").hidden = false;
+        controlla(false).catch(() => {});
+        return;
+      }
       const email = String(u.email || "").toLowerCase();
       try {
         // si entra solo se l'email è tra gli autorizzati (li aggiungono i responsabili dall'app)

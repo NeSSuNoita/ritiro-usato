@@ -362,8 +362,27 @@ dialog.ask .yes.red{background:#d32f2f;border-color:#d32f2f;color:#fff}
     <svg xmlns="http://www.w3.org/2000/svg" class="lg" role="img" aria-label="Marchio R 1937" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45.5" fill="none" stroke="currentColor" stroke-width="6"/><text x="56" y="79" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="76" fill="currentColor">R</text><text transform="translate(25 50) rotate(-90)" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="14" letter-spacing="1.5" fill="currentColor">1937</text></svg>
     <h1>Ritiro moto usato</h1>
     <img class="login-rug" src="icons/ruggeri.png" alt="Ruggeri Moto">
-    <p class="login-txt">Entra con il tuo account Google. Lo fai una volta sola: poi l'app si apre direttamente.</p>
-    <button type="button" id="loginGoogle">Accedi con Google</button>
+    <div class="lg-p" id="lgScelta">
+      <p class="login-txt">Entra con Google oppure con la tua email. Lo fai una volta sola: poi l'app si apre direttamente.</p>
+      <button type="button" class="lg-b" id="loginGoogle">Accedi con Google</button>
+      <button type="button" class="lg-b lg-2" id="loginEmail">Entra con email e password</button>
+    </div>
+    <div class="lg-p" id="lgEmail" hidden>
+      <p class="login-txt" id="lgTxt"></p>
+      <label>Email<input id="lgMail" name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="100"></label>
+      <label>Password<input id="lgPw" name="password" type="password" autocomplete="current-password" maxlength="100"></label>
+      <div class="lg-vv"><label class="lg-v"><input id="lgVedi" type="checkbox">Mostra la password</label><label class="lg-v"><input id="lgResta" type="checkbox" checked>Resta collegato</label></div>
+      <button type="submit" class="lg-b" id="lgVai">Entra</button>
+      <button type="button" class="lg-l" id="lgCambia"></button>
+      <button type="button" class="lg-l" id="lgPersa">Password dimenticata?</button>
+      <button type="button" class="lg-l" id="lgIndietro">Torna indietro</button>
+    </div>
+    <div class="lg-p" id="lgVerifica" hidden>
+      <p class="login-txt">Ti abbiamo mandato un'email a <b id="lgA"></b>. Aprila e tocca il link per confermare l'indirizzo, poi torna qui. Se non la trovi, guarda nello spam.</p>
+      <button type="button" class="lg-b" id="lgFatto">Ho confermato, entra</button>
+      <button type="button" class="lg-l" id="lgRimanda">Rimanda l'email</button>
+      <button type="button" class="lg-l" id="lgAltro">Usa un altro indirizzo</button>
+    </div>
     <p id="loginMsg" aria-live="polite"></p>
   </form>
 </div>
@@ -1203,14 +1222,14 @@ ${OWNER ? `
     </div>${team}`;
 }
 
-// versione per telefono: chi può entrare lo decidono i responsabili, scrivendo l'email Google della persona
+// versione per telefono: chi può entrare lo decidono i responsabili, scrivendo l'email della persona (Google o qualsiasi altra)
 function fbInviteCard(){
   const inv = FB.invitati();
   const ck = 'style="width:24px;height:24px;min-height:24px;padding:0;accent-color:var(--acc)"';
   return `<div class="card"><h3>Aggiungere un collaboratore</h3>
-      <p class="small mut">Scrivi il nome e l'email Google della persona, poi mandale il link dell'app: entra con «Accedi con Google».</p>
+      <p class="small mut">Scrivi il nome e l'email della persona, poi mandale il link dell'app. Se è un account Google entra con «Accedi con Google»; con qualsiasi altra email tocca «Entra con email e password» e la prima volta crea la sua password.</p>
       <div class="grid"><label class="f">Nome<input id="inv_n" autocomplete="off" maxlength="40"></label>
-      <label class="f">Email Google<input id="inv_e" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"></label></div>
+      <label class="f">Email<input id="inv_e" type="email" inputmode="email" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100"></label></div>
       <p class="small mut" style="margin:0">Gruppi (puoi sceglierne più di uno):</p>
       <div class="invg">${[["inv_r","r","Responsabile",false],["inv_v","v","Venditore",true],["inv_m","m","Meccanico",false]].filter(([i]) => i !== "inv_r" || isPrincipale()).map(([i, k, l, on]) => `<label class="small gt-${k}" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="${i}" ${on ? "checked" : ""} ${ck.replace("var(--acc)", `var(--g${k})`)}>${l}</label>`).join("")}</div>
       <button class="primary" data-act="fbinv">Autorizza</button>
@@ -2080,7 +2099,7 @@ document.addEventListener("click", e => {
   else if (a === "fbinv" && FB) {
     const n = $("inv_n").value.trim().slice(0, 40), em = $("inv_e").value.trim().toLowerCase();
     const c = {admin: !!($("inv_r") && $("inv_r").checked && isPrincipale()), venditore: $("inv_v").checked, meccanico: $("inv_m").checked};
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { toast("Scrivi un'email valida, quella dell'account Google della persona.", true); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { toast("Scrivi un'email valida, quella con cui la persona entrerà nell'app.", true); return; }
     FB.invita(n, em, c).then(() => { toast(`${n || em} può entrare: mandale il link dell'app.`); render(); }, () => toast("Non salvato: riprova.", true));
   }
   else if (a === "fbdel" && FB) { FB.togliInvito(b.dataset.k).then(() => { toast("Autorizzazione tolta."); render(); }, () => toast("Non riuscito: riprova.", true)); }
