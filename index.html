@@ -934,8 +934,10 @@ function listItems(mode){
 }
 // moto ritirata: la scheda è bloccata per venditori e meccanici (possono guardarla e stamparla); intervengono solo i responsabili
 const bloccata = it => it.stato === "Ritirata" && !isCapo();
-// chi può segnare "Ritirata": i responsabili e i venditori (su tutte le schede), i meccanici no. Gli altri stati, e togliere "Ritirata", solo i responsabili
+// chi può segnare "Ritirata": i responsabili e i venditori (su tutte le schede), i meccanici no. Tornare indietro di stato, e togliere "Ritirata", solo i responsabili
 const canRitira = it => !!db && it.stato !== "Ritirata" && (isCapo() || ruoli(ME).v);
+// chi può passare da "In valutazione" a "Valutata": i responsabili su tutte le schede, i venditori solo su quelle che hanno compilato
+const canValuta = it => !!db && it.stato === "Da valutare" && (isCapo() || (ruoli(ME).v && !!ME && it.by === ME));
 // chi può eliminare e ripristinare dall'archivio: i responsabili qualsiasi scheda, gli altri solo quelle che hanno compilato e non ancora ritirate
 const canDel = it => !!db && (isCapo() || (!!ME && it.by === ME && !bloccata(it)));
 // chi può archiviare: come sopra, più i venditori su tutte le schede, anche ritirate (ma non le eliminano)
@@ -1088,8 +1090,8 @@ function viewDetail(){
     <div class="card"><h3>Difetti estetici</h3><p style="white-space:pre-wrap">${esc(it.dif || "Nessuno indicato.")}</p></div>`}
     ${isCapo() ? `<div class="card"><h3>Valutazione</h3><p class="small mut">Con «Ritirata» la scheda si blocca per venditori e meccanici. Solo i responsabili possono riportarla indietro.</p>
       <div class="seg" role="group" aria-label="Stato del ritiro">${STATI.map(k => `<button data-act="status" data-st="${esc(k)}" aria-pressed="${st === k}">${statoTxt(k)}</button>`).join("")}</div></div>`
-      : canRitira(it) ? `<div class="card"><h3>Ritiro della moto</h3><p class="small mut">Tocca quando la moto è stata ritirata. Dopo la conferma non potrai più tornare indietro: solo un responsabile potrà farlo.</p>
-      <div class="actions"><button class="primary" data-act="status" data-st="Ritirata">Segna come ritirata</button></div></div>` : ""}
+      : canRitira(it) ? `<div class="card"><h3>${canValuta(it) ? "Valutazione e ritiro" : "Ritiro della moto"}</h3><p class="small mut">${canValuta(it) ? "Tocca «Segna come valutata» quando la valutazione è finita, «Segna come ritirata» quando la moto è stata ritirata." : "Tocca quando la moto è stata ritirata."} Per tornare allo stato precedente serve un responsabile.</p>
+      <div class="actions">${canValuta(it) ? `<button data-act="status" data-st="In valutazione">Segna come valutata</button>` : ""}<button class="primary" data-act="status" data-st="Ritirata">Segna come ritirata</button></div></div>` : ""}
     ${canDel(it) || (!it.arch && canArch(it)) ? `<div class="card"><h3>Gestisci scheda</h3>
       <div class="actions">
         ${it.arch ? `<button class="primary" data-act="rip">Ripristina nell'elenco</button>` : `<button data-act="arch">Archivia</button>`}
@@ -1276,7 +1278,7 @@ function viewAccount(){
       <div class="card"><h3>Cosa può fare ogni gruppo</h3>
         <div class="cl">
           <div><span class="dot gd-r"></span><span><b class="gt-r">Responsabile:</b> tutto. Crea i ritiri, modifica, archivia ed elimina quelli di tutti, cambia lo stato e gestisce la squadra. È l'unico che può intervenire su una moto ritirata.</span></div>
-          <div><span class="dot gd-v"></span><span><b class="gt-v">Venditore:</b> crea i ritiri e modifica o elimina quelli fatti da lui, finché la moto non è ritirata. Può archiviare le schede di tutti e segnare «Ritirata» su tutte le moto, ma poi non può più toglierlo.</span></div>
+          <div><span class="dot gd-v"></span><span><b class="gt-v">Venditore:</b> crea i ritiri e modifica o elimina quelli fatti da lui, finché la moto non è ritirata. Può segnare «Valutata» sulle sue schede e «Ritirata» su tutte le moto, ma poi non può tornare indietro. Può archiviare le schede di tutti.</span></div>
           <div><span class="dot gd-m"></span><span><b class="gt-m">Meccanico:</b> non crea ritiri, ma modifica quelli di tutti (anche dei responsabili) finché la moto non è ritirata. Non può segnare «Ritirata» né toglierlo.</span></div>
         </div>
         <p class="small mut">Chi ha più gruppi ha i poteri di tutti e due: per esempio venditore e meccanico crea i suoi ritiri e modifica quelli di tutti. Il cerchio con l'iniziale prende il colore del gruppo più alto: responsabile, poi meccanico, poi venditore.</p>
@@ -1987,7 +1989,7 @@ function ask(title, text, yes, red){
 }
 // cambio di stato: "Ritirata" chiede sempre conferma, perché dopo venditori e meccanici non possono più toccare la scheda
 async function cambiaStato(id, st){
-  const puo = () => { const r = R[id]; return !!r && !S.busy && r.stato !== st && STATI.includes(st) && (isCapo() || (st === "Ritirata" && canRitira(r))); };
+  const puo = () => { const r = R[id]; return !!r && !S.busy && r.stato !== st && STATI.includes(st) && (isCapo() || (st === "Ritirata" && canRitira(r)) || (st === "In valutazione" && canValuta(r))); };
   if (!puo()) return;
   if (st === "Ritirata") {
     const ok = await ask("Sei sicuro di voler segnare questa moto come ritirata?", `Dopo la conferma la scheda ${nomeMoto(R[id])} sarà bloccata: venditori e meccanici potranno solo guardarla e stamparla (i venditori anche archiviarla). ${isCapo() ? "Solo i responsabili potranno modificarla o riportarla allo stato precedente." : "Non potrai annullare: solo un responsabile potrà modificarla o riportarla allo stato precedente."}`, "Sì, è ritirata", false);
