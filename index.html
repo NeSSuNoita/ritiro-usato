@@ -1784,10 +1784,9 @@ async function makePdf(it){
   /* pagina 1 */
   testata();
   const casella = (l, v, x) => { T("normal", 9, grigio); doc.text(l, x - 2, 40, { align: "right" }); T("bold", 11); doc.text(v, x + 1, 40); linea(x, 41.2, x + 35); };
-  // moto ritirata: a sinistra la data di valutazione, a destra quella di ritiro
-  const rit = dataRitiro(it);
-  casella("DATA DI VALUTAZIONE", data, rit ? 54 : 160);
-  if (rit) casella("DATA DI RITIRO", rit, 160);
+  // a sinistra la data di valutazione, a destra quella di ritiro: riga vuota (da scrivere a penna) finché la moto non è ritirata
+  casella("DATA DI VALUTAZIONE", data, 52.3);
+  casella("DATA DI RITIRO", dataRitiro(it), 160);
   const celle = [["MARCA/MODELLO", `${it.marca || ""} ${it.modello || ""}`.trim()], ["TARGA", it.targa], ["IMMATRICOLAZIONE", immTxt(it.anno)], ["CLIENTE", it.cliente], ["TELAIO", it.telaio], ["KM", kmTxt(it.km)]];
   doc.setDrawColor(...nero); doc.setLineWidth(0.35);
   celle.forEach(([l, v], i) => {
