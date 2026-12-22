@@ -1246,6 +1246,9 @@ function viewAccount(){
     if (ME && !ids.includes(ME)) ids.unshift(ME);
     // il proprietario dell'app lo vede solo lui stesso: per gli altri non compare nella squadra
     if (!OWNER && CFG.proprietario) { const k = ids.indexOf(CFG.proprietario); if (k >= 0) ids.splice(k, 1); }
+    // dall'alto: responsabile principale, proprietario (lo vede solo lui), responsabili, venditori, meccanici, sola consultazione, accesso tolto; a parità per nome
+    const posto = id => { const g = ruoli(id); return g.prop ? 1 : CFG.bloccati.includes(id) ? 6 : g.p ? 0 : g.r ? 2 : g.v ? 3 : g.m ? 4 : 5; };
+    ids.sort((a, b) => posto(a) - posto(b) || nameOf(a).localeCompare(nameOf(b), "it"));
     const row = id => {
       const self = id === ME, blocked = CFG.bloccati.includes(id), g = ruoli(id);
       const prop = (self && OWNER) || id === CFG.proprietario;
