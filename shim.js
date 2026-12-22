@@ -178,10 +178,10 @@
     .observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] });
   // "Originale": la foto grande si apre sopra l'app (si scarica solo se la tocchi)
   document.addEventListener("click", e => {
-    const a = e.target.closest && e.target.closest('a[href*="#fb="]');
+    const a = e.target.closest && e.target.closest('a[href*="#fb="],a[data-foto]');
     if (!a) return;
     e.preventDefault();
-    const id = decodeURIComponent(a.getAttribute("href").split("#fb=")[1] || "");
+    const id = a.dataset.foto || decodeURIComponent(a.getAttribute("href").split("#fb=")[1] || "");
     const box = document.createElement("div"); box.className = "fb-zoom";
     box.innerHTML = '<button type="button">Chiudi</button><p>Carico la foto…</p>';
     box.addEventListener("click", () => box.remove());

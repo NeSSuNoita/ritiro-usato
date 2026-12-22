@@ -251,6 +251,12 @@ input.up{text-transform:uppercase}
 .extra .pic{aspect-ratio:1/1}
 .extra .nuova .pic{border-color:var(--acc);align-content:center;gap:6px;color:var(--ink);font-weight:600}
 .extra .nuova .pic svg{width:34px;height:34px;color:var(--acc)}
+#comfoto .shot{flex-basis:124px}
+#comfoto .nuova .pic{font-size:13px}
+.comfoto{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+.comfoto a{display:block;aspect-ratio:1/1;border-radius:10px;overflow:hidden;background:var(--soft)}
+.comfoto a:only-child{aspect-ratio:4/3;grid-column:1/-1;max-width:340px}
+.comfoto img{width:100%;height:100%;object-fit:cover;display:block}
 .err{color:var(--acc);font-size:14px}
 
 .profile{display:grid;gap:10px;justify-items:start}
@@ -641,39 +647,109 @@ const comVisto = () => { try { return localStorage.getItem(comVistoK()) || ""; }
 const comNuove = () => ME ? comList().filter(c => c.by !== ME && String(c.t) > comVisto()).length : 0;
 function vistoCom(){ try { localStorage.setItem(comVistoK(), new Date().toISOString()); } catch (e) {} }
 const canDelCom = c => !!db && !!ME && (c.by === ME || isCapo());
-function viewCom(){
+/* Foto allegate alla comunicazione che si sta scrivendo: stesso caricamento delle foto extra */
+const COM_FOTO = 10;
+let comFoto = [];
+const comBozzaK = () => "ritiro-com-bozza:" + ME;
+function salvaComBozza(){
+  if (!ME) return;
+  const f = comFoto.filter(p => p.id).map(p => ({id: p.id, th: p.th || ""})), t = S.comT || "";
+  try { if (t.trim() || f.length) localStorage.setItem(comBozzaK(), JSON.stringify({t, f})); else localStorage.removeItem(comBozzaK()); } catch (e) {}
+}
+function riprendiComBozza(){
+  let x = null; try { x = JSON.parse(localStorage.getItem(comBozzaK()) || "null"); } catch (e) {}
+  if (!x || S.comT || comFoto.length) return;
+  S.comT = String(x.t || "").slice(0, COM_MAX);
+  comFoto = fotoDi({foto: x.f}).map(p => ({id: p.id, th: p.th, url: blob(p.th || p.id), st: "ok"}));
+}
+// foto di una comunicazione già inviata
+const fotoDi = c => (Array.isArray(c.foto) ? c.foto : []).filter(p => p && typeof p.id === "string" && p.id).slice(0, COM_FOTO).map(p => ({id: p.id, th: typeof p.th === "string" ? p.th : ""}));
+function comFotoHtml(){
+  const dis = assets ? "" : " dis", off = assets ? "" : "disabled";
+  const riq = i => { const p = comFoto[i], n = "Foto " + (i + 1);
+    return `<div class="shot${p ? " has" : " nuova"}" data-cn="${i}">
+      <div class="pic">${p ? `<img src="${esc(p.url)}" alt="${n}"><span class="lab">${n}</span>${upHtml(p)}` : `${icon(IC.plus)}<span>Allega foto</span>`}</div>
+      ${p ? "" : `<div class="sbtn">
+        <label class="pb ico${dis}" title="Scatta">${icon(IC.cam)}<input type="file" accept="image/*" capture="environment" data-cshot="1" aria-label="Scatta una foto da allegare" ${off}></label>
+        <label class="pb ico${dis}" title="Galleria">${icon(IC.img)}<input type="file" accept="image/*" multiple data-cshot="1" aria-label="Scegli dalla galleria le foto da allegare" ${off}></label>
+      </div>`}
+      ${p ? `<button class="rm" data-act="comrm" data-i="${i}">Togli</button>` : ""}</div>`; };
+  let h = ""; for (let i = 0; i < comFoto.length; i++) h += riq(i);
+  return comFoto.length < COM_FOTO ? h + riq(comFoto.length) : h;
+}
+function refreshComFoto(fine){
+  const x = $("comfoto"); if (!x) return;
+  const l = x.scrollLeft; x.innerHTML = comFotoHtml(); x.scrollLeft = fine ? x.scrollWidth : l;
+}
+function addComFoto(files){
+  if (S.busy === "com") return;
+  const posto = COM_FOTO - comFoto.length;
+  if (files.length > posto) toast(`Si possono allegare al massimo ${COM_FOTO} foto.`, true);
+  files.slice(0, posto).forEach(file => {
+    const p = {file, url: URL.createObjectURL(file), st: "up"};
+    comFoto.push(p);
+    p.prom = uploadPhoto(p).then(() => {
+      const i = comFoto.indexOf(p); if (i < 0) return;
+      // si cambia solo la scritta sulla foto: ridisegnare farebbe perdere lo scatto successivo
+      const el = document.querySelector(`.shot[data-cn="${i}"] .pic`), u = el && el.querySelector(".upst");
+      if (u) u.remove(); if (el) el.insertAdjacentHTML("beforeend", upHtml(p));
+      salvaComBozza();
+    });
+  });
+  refreshComFoto(true);
+}
+function comListHtml(){
   const list = comList();
+  return list.length ? list.map(c => {
+      const arm = S.armed === "cd" + c.id, foto = fotoDi(c);
+      return `<div class="card com">
+        <div class="comh">${avHtml(c.by, livello(c.by))}<span><b>${esc(nameOf(c.by))}</b><br><span class="small mut">${esc(quando(c.t))}</span></span>
+        ${canDelCom(c) ? `<button class="comdel${arm ? " armed" : ""}" data-act="comdel" data-id="${esc(c.id)}" aria-label="Elimina la comunicazione">${arm ? "Tocca ancora per eliminare" : icon(IC.trash)}</button>` : ""}</div>
+        ${c.testo ? `<p class="comtx">${esc(c.testo)}</p>` : ""}
+        ${foto.length ? `<div class="comfoto">${foto.map((p, i) => `<a href="${esc(blob(p.id))}" data-foto="${esc(p.id)}" target="_blank" rel="noopener" aria-label="Apri la foto ${i + 1} in grande"><img src="${esc(blob(p.th || p.id))}" alt="Foto ${i + 1} allegata" loading="lazy"></a>`).join("")}</div>` : ""}
+      </div>`;
+    }).join("") : `<p class="empty">Ancora nessuna comunicazione.</p>`;
+}
+// solo l'elenco e i numerini: la parte in cui si scrive (e la macchina fotografica aperta) non si tocca
+function aggiornaCom(){ const l = $("comlist"); if (!l) { render(); return; } l.innerHTML = comListHtml(); aggiornaTabs(); }
+function viewCom(){
   return `<div class="card">
       <h2 style="font-size:28px;margin:0 0 4px">Comunicazioni</h2>
       <p class="small mut" style="margin:0 0 10px">Quello che scrivi qui arriva a tutta la squadra: responsabili, venditori e meccanici.</p>
       <textarea id="com_t" rows="3" maxlength="${COM_MAX}" placeholder="Scrivi una comunicazione per la squadra">${esc(S.comT || "")}</textarea>
+      <p class="small mut" style="margin:10px 0 6px">Allega foto, se vuoi (fino a ${COM_FOTO}): scattale o scegline una o più dalla galleria.</p>
+      <div class="extra" id="comfoto" tabindex="0" aria-label="Foto da allegare">${comFotoHtml()}</div>
       <div class="actions" style="margin-top:8px"><button class="primary" data-act="comsend" ${S.busy ? "disabled" : ""}>${S.busy === "com" ? "Invio…" : "Invia a tutti"}</button></div>
     </div>
-    ${list.length ? list.map(c => {
-      const arm = S.armed === "cd" + c.id;
-      return `<div class="card com">
-        <div class="comh">${avHtml(c.by, livello(c.by))}<span><b>${esc(nameOf(c.by))}</b><br><span class="small mut">${esc(quando(c.t))}</span></span>
-        ${canDelCom(c) ? `<button class="comdel${arm ? " armed" : ""}" data-act="comdel" data-id="${esc(c.id)}" aria-label="Elimina la comunicazione">${arm ? "Tocca ancora per eliminare" : icon(IC.trash)}</button>` : ""}</div>
-        <p class="comtx">${esc(c.testo)}</p>
-      </div>`;
-    }).join("") : `<p class="empty">Ancora nessuna comunicazione.</p>`}`;
+    <div id="comlist" style="display:grid;gap:inherit">${comListHtml()}</div>`;
 }
 async function inviaCom(){
   const testo = String(($("com_t") || {}).value || S.comT || "").trim().slice(0, COM_MAX);
-  if (!testo) { toast("Scrivi prima il messaggio.", true); return; }
+  if (!testo && !comFoto.length) { toast("Scrivi un messaggio o allega una foto.", true); return; }
   if (S.busy) return;
-  S.busy = "com"; render();
+  S.comT = testo; S.busy = "com"; render();
+  // aspetta le foto ancora in caricamento; quelle non riuscite le riprova una volta
+  for (const p of comFoto) { if (p.prom) await p.prom; if (p.st === "err" && p.file) await uploadPhoto(p); }
+  const ko = comFoto.filter(p => p.st !== "ok" || !p.id).length;
+  if (ko) { S.busy = ""; render(); toast(ko === 1 ? "Una foto non è stata caricata: controlla la connessione e riprova, oppure toglila." : `${ko} foto non sono state caricate: controlla la connessione e riprova, oppure toglile.`, true); return; }
   const id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const c = {testo, by: ME, t: new Date().toISOString()};
-  try { await db.collection("comunicazioni").doc(id).set(c); COM[id] = c; S.comT = ""; vistoCom(); toast("Comunicazione inviata a tutta la squadra."); }
+  if (comFoto.length) c.foto = comFoto.map(p => ({id: p.id, th: p.th || ""}));
+  try {
+    await db.collection("comunicazioni").doc(id).set(c); COM[id] = c;
+    comFoto.forEach(p => { if (p.file) URL.revokeObjectURL(p.url); });
+    comFoto = []; S.comT = ""; salvaComBozza(); vistoCom(); toast("Comunicazione inviata a tutta la squadra."); }
   catch (e) { toast("Non inviata: riprova.", true); }
   S.busy = ""; render();
 }
 async function cancellaCom(id){
   const c = COM[id]; if (!c || !canDelCom(c)) return;
-  try { await db.collection("comunicazioni").doc(id).delete(); delete COM[id]; toast("Comunicazione eliminata."); }
+  try { await db.collection("comunicazioni").doc(id).delete(); delete COM[id]; toast("Comunicazione eliminata.");
+    // con il messaggio si cancellano anche le sue foto
+    if (assets) fotoDi(c).forEach(p => [p.id, p.th].forEach(f => { if (f) Promise.resolve().then(() => assets.delete(f)).catch(() => {}); }));
+  }
   catch (e) { toast("Non eliminata: solo chi l'ha scritta o un responsabile può farlo.", true); }
-  render();
+  if (S.view === "com") aggiornaCom(); else render();
 }
 
 // foto del profilo: ritagliata quadrata al centro, 192 pixel
@@ -1302,7 +1378,7 @@ function softRender(){
   if (S.phase !== "ok") { render(); return; }
   if (isBlocked()) { render(); return; }
   if (S.view === "new" || S.view === "edit") { aggiornaTabs(); return; }
-  if (S.view === "com" && document.activeElement && document.activeElement.id === "com_t") { aggiornaTabs(); return; }
+  if (S.view === "com") { aggiornaCom(); return; }
   if (S.view === "account" && S.pf) { aggiornaTabs(); return; }
   if (S.view === "list") { const l = $("list"); if (l && document.activeElement && document.activeElement.id === "q") { l.innerHTML = listItems(); aggiornaTabs(); return; } }
   if (S.view === "arch") { const l = $("alist"); if (l && document.activeElement && document.activeElement.id === "qa") { l.innerHTML = listItems("arch"); aggiornaTabs(); return; } }
@@ -1337,6 +1413,7 @@ async function start(){
     ME = id || ""; OWNER = !!own; CANWRITE = cw; assets = as;
     who = true; loadNames([ME]); ready();
     restoreDraft();
+    riprendiComBozza(); if (S.view === "com" && S.phase === "ok") render();
   });
   db.collection("config").onSnapshot(snap => {
     const d = snap.docs.find(x => x.id === "squadra");
@@ -2016,9 +2093,10 @@ document.addEventListener("click", e => {
   else if (a === "comsend") inviaCom();
   else if (a === "comdel") {
     const id = b.dataset.id, key = "cd" + id;
-    if (S.armed !== key) { S.armed = key; render(); setTimeout(() => { if (S.armed === key) { S.armed = null; if (S.view === "com") render(); } }, 4000); return; }
+    if (S.armed !== key) { S.armed = key; aggiornaCom(); setTimeout(() => { if (S.armed === key) { S.armed = null; if (S.view === "com") aggiornaCom(); } }, 4000); return; }
     S.armed = null; cancellaCom(id);
   }
+  else if (a === "comrm") { const p = comFoto[+b.dataset.i]; if (p && S.busy !== "com") { comFoto = comFoto.filter(x => x !== p); dropPhoto(p); refreshComFoto(); salvaComBozza(); } }
   else if (a === "filter") { S.filter = b.dataset.f; render(); }
   else if (a === "open") {
     if (Date.now() - swAt < 400) return;               // era un trascinamento, non un tocco
@@ -2144,7 +2222,7 @@ document.addEventListener("click", e => {
 document.addEventListener("input", e => {
   const t = e.target;
   if (t.id === "pf_nome") { S.pfNome = t.value; return; }
-  if (t.id === "com_t") { S.comT = t.value; return; }
+  if (t.id === "com_t") { S.comT = t.value; salvaComBozza(); return; }
   if (t.id === "q") { S.q = t.value; const l = $("list"); if (l) l.innerHTML = listItems(); }
   else if (t.id === "qa") { S.qa = t.value; const l = $("alist"); if (l) l.innerHTML = listItems("arch"); }
   else if (t.dataset && t.dataset.pc) {
@@ -2176,6 +2254,7 @@ document.addEventListener("change", e => {
     fotoProfilo(f).then(d => { S.pfFoto = d; if (S.view === "account" && S.pf) render(); }).catch(err => toast(err.message, true));
     return;
   }
+  if (t.type === "file" && t.dataset.cshot && t.files && t.files.length) { const fs = [...t.files]; t.value = ""; addComFoto(fs); return; }
   if (t.type === "file" && t.dataset.shot != null && t.files && t.files[0]) {
     const i = +t.dataset.shot, f = t.files[0];
     t.value = "";
