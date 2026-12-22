@@ -1,7 +1,7 @@
 /* Ritiro moto usato – versione per telefono: login con Google o con email e password (Firebase) e "ponte" verso il Realtime Database.
    La pagina è la stessa di claude.ai e chiede claude.use("db" | "user" | "assets" | "dictation"):
    qui le stesse richieste le serve Firebase. Struttura del database:
-     ritiri/<id>  = {j: la scheda in JSON, t, by: chi l'ha compilata, a: {at, da} se è archiviata}        config/squadra = {j: responsabili, bloccati, proprietario}
+     ritiri/<id>  = {j: la scheda in JSON, t, by: chi l'ha compilata, a: {at, da} se è archiviata, r: {at} se è ritirata}        config/squadra = {j: responsabili, bloccati, proprietario}
      foto/<id>    = {d: JPEG in base64, t, da}
      comunicazioni/<id> = {j: {testo, by, t} in JSON, t, by}  (le scrive chiunque; le cancella chi le ha scritte o un responsabile)
      autorizzati/<email con le virgole> = {nome, email, admin, venditore, meccanico, proprietario, bloccato}  (chi può entrare e i suoi gruppi)
@@ -25,7 +25,10 @@
   const leggi = v => {
     if (v == null || typeof v.j !== "string") return v == null ? null : v;
     const o = testo(v);
-    return o && v.a && v.a.at ? Object.assign(o, { arch: true, archAt: v.a.at, archDa: v.a.da || "" }) : o;
+    if (o && v.a && v.a.at) Object.assign(o, { arch: true, archAt: v.a.at, archDa: v.a.da || "" });
+    // anche il giorno del ritiro sta fuori (r = {at}): un venditore può segnare "Ritirata" ma non cambiare il testo della scheda
+    if (o && v.r && v.r.at) o.ritAt = v.r.at;
+    return o;
   };
   const pulito = o => JSON.parse(JSON.stringify(o == null ? {} : o));
   function collection(path) {
@@ -42,13 +45,15 @@
       update: async ch => {
         const r = await ref.child(id).transaction(cur => {
           if (cur == null) return; // la scheda non c'è più: non si ricrea a metà
-          const c = pulito(ch); let a = cur.a || null;
+          const c = pulito(ch); let a = cur.a || null, rit = cur.r || null;
           if (path === "ritiri" && c.arch === true) { a = { at: c.archAt, da: c.archDa }; delete c.arch; delete c.archAt; delete c.archDa; }
           else if (path === "ritiri" && c.arch === false) a = null;
+          if (path === "ritiri" && "ritAt" in c) { rit = c.ritAt ? { at: c.ritAt } : null; delete c.ritAt; }
           const base = typeof cur.j === "string" ? testo(cur) : cur;
           // se non cambia nulla nel testo (solo archiviazione) resta identico
           const v = { j: typeof cur.j === "string" && !Object.keys(c).length ? cur.j : JSON.stringify(Object.assign(base || {}, c)), t: Date.now() };
           if (a) v.a = a;
+          if (rit) v.r = rit;
           if (cur.by != null) v.by = cur.by; // l'autore non cambia mai con una modifica
           return v;
         });

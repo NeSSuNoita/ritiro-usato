@@ -496,6 +496,8 @@ const DICH = [["km","Ha percorso realmente il chilometraggio riportato sulla str
 const DICH_FINE = "Inoltre sono a conoscenza che il veicolo sarà ricontrollato al momento del ritiro ed eventuali danni e anomalie non descritte su questa scheda verranno quantificate ed addebitate.";
 const emptyDraft = () => ({mec:"",data:"",marca:"",modello:"",anno:"",km:"",targa:"",telaio:"",cliente:"",tel:"",email:"",docs:[],chk:{},dif:"",cop:null,danni:{s:[],d:[]},pc:{},es:{},prova:"",dich:{}});
 const oggiISO = () => { const n = new Date(); return new Date(n.getTime() - n.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+// il giorno (sul telefono di chi guarda) in cui è stato premuto "Ritirata"; vuoto per le moto ritirate prima che l'app lo salvasse
+const dataRitiro = it => { const d = new Date(it.stato === "Ritirata" && it.ritAt || NaN); return isNaN(d) ? "" : [d.getDate(), d.getMonth() + 1].map(n => String(n).padStart(2, "0")).join("/") + "/" + d.getFullYear(); };
 const dataIt = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
 
 /* Disegno della moto (originale, semplice) per segnare i danni: guarda a destra = lato destro */
@@ -972,7 +974,7 @@ function viewList(){
 /* Archivio: contatore fino a 300 schede, scelta di anno e mese, eliminazione di un mese intero */
 const ARCH_MAX = 300;
 const MESI = ["Gennaio","Febbraio","Marzo","Aprile","Maggio","Giugno","Luglio","Agosto","Settembre","Ottobre","Novembre","Dicembre"];
-// il mese del ritiro ("AAAA-MM"): la data di ritiro scritta nel modulo, altrimenti il giorno in cui è stata salvata
+// il mese della valutazione ("AAAA-MM"): la data di valutazione scritta nel modulo, altrimenti il giorno in cui è stata salvata
 const meseDi = it => { const d = /^\d{4}-\d{2}/.test(it.data || "") ? it.data : String(it.t || ""); return /^\d{4}-\d{2}/.test(d) ? d.slice(0, 7) : ""; };
 function archRows(){
   const q = (S.qa || "").trim().toLowerCase();
@@ -1008,7 +1010,7 @@ function viewArchive(){
     <p class="small mut">Le schede archiviate non compaiono nell'elenco dei ritiri, ma tutta la squadra può vederle qui. Può rimetterle nell'elenco chi le ha compilate, oppure un responsabile; quelle ritirate, solo un responsabile.</p>
     ${anni.length ? `<div class="amese">
       <label class="f">Anno<select id="aY"><option value="">Tutti gli anni</option>${anni.map(y => `<option value="${y}" ${S.aY === y ? "selected" : ""}>${y} (${nAnno(y)})</option>`).join("")}</select></label>
-      <label class="f">Mese del ritiro<select id="aM" ${S.aY ? "" : "disabled"}><option value="">${S.aY ? "Tutti i mesi" : "Scegli prima l'anno"}</option>${mesi.map(m => `<option value="${m}" ${S.aM === m ? "selected" : ""}>${MESI[+m - 1]} (${cnt[S.aY + "-" + m]})</option>`).join("")}</select></label>
+      <label class="f">Mese della valutazione<select id="aM" ${S.aY ? "" : "disabled"}><option value="">${S.aY ? "Tutti i mesi" : "Scegli prima l'anno"}</option>${mesi.map(m => `<option value="${m}" ${S.aM === m ? "selected" : ""}>${MESI[+m - 1]} (${cnt[S.aY + "-" + m]})</option>`).join("")}</select></label>
     </div>` : ""}
     ${delMese.length ? `<div class="adel"><button class="danger" data-act="delmese" ${S.busy ? "disabled" : ""}>${S.busy ? esc(S.busy) : `Elimina tutto ${esc(nomeMese)} (${delMese.length} ${delMese.length === 1 ? "scheda" : "schede"})`}</button>
       ${delMese.length < archRows().length ? `<span class="small mut">Le altre schede del mese le può eliminare solo chi le ha compilate o un responsabile (quelle ritirate, solo un responsabile).</span>` : ""}</div>` : ""}
@@ -1077,7 +1079,8 @@ function viewDetail(){
     </div>
     <div class="card"><h3>Veicolo</h3>
       <div class="kv">
-        ${it.mod ? `<div><span>Data di ritiro</span><b>${esc(dataIt(it.data) || "-")}</b></div>` : ""}
+        ${it.mod ? `<div><span>Data di valutazione</span><b>${esc(dataIt(it.data) || "-")}</b></div>` : ""}
+        ${it.stato === "Ritirata" ? `<div><span>Data di ritiro</span><b>${esc(dataRitiro(it) || "-")}</b></div>` : ""}
         <div><span>${it.mod ? "Immatricolazione" : "Anno"}</span><b>${esc(immTxt(it.anno) || "-")}</b></div>
         <div><span>Km</span><b>${esc(kmTxt(it.km) || "-")}</b></div>
         <div><span>Targa</span><b>${esc(it.targa || "-")}</b></div>
@@ -1130,7 +1133,7 @@ function viewNew(){
       <div class="actions"><button data-act="ripristina">Ripristina com'era all'inizio</button></div></div>` : ""}
     ${mecCard(d)}
     <div class="card"><h3>Veicolo</h3>
-      <label class="f fdata">Data di ritiro<input type="date" data-k="data" value="${esc(d.data || oggiISO())}"></label>
+      <label class="f fdata">Data di valutazione<input type="date" data-k="data" value="${esc(d.data || oggiISO())}"></label>
       <div class="grid">
       ${FIELDS.map(([k,l,im,up]) => (k === "marca" || k === "modello")
         ? `<div class="f ac"><label for="ac_${k}">${l}</label><input id="ac_${k}" data-k="${k}" data-ac="${k}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sug_${k}" autocomplete="off" autocapitalize="words" placeholder="${k === "marca" ? "Tocca o scrivi, es. YA" : "Scrivi 2-3 lettere o numeri"}" value="${esc(d[k])}"><ul class="sug" id="sug_${k}" role="listbox" aria-label="${l}" hidden></ul></div>`
@@ -1778,7 +1781,11 @@ async function makePdf(it){
 
   /* pagina 1 */
   testata();
-  T("normal", 9, grigio); doc.text("DATA DI RITIRO", 158, 40, { align: "right" }); T("bold", 11); doc.text(data, 161, 40); linea(160, 41.2, 195);
+  const casella = (l, v, x) => { T("normal", 9, grigio); doc.text(l, x - 2, 40, { align: "right" }); T("bold", 11); doc.text(v, x + 1, 40); linea(x, 41.2, x + 35); };
+  // moto ritirata: a sinistra la data di valutazione, a destra quella di ritiro
+  const rit = dataRitiro(it);
+  casella("DATA DI VALUTAZIONE", data, rit ? 54 : 160);
+  if (rit) casella("DATA DI RITIRO", rit, 160);
   const celle = [["MARCA/MODELLO", `${it.marca || ""} ${it.modello || ""}`.trim()], ["TARGA", it.targa], ["IMMATRICOLAZIONE", immTxt(it.anno)], ["CLIENTE", it.cliente], ["TELAIO", it.telaio], ["KM", kmTxt(it.km)]];
   doc.setDrawColor(...nero); doc.setLineWidth(0.35);
   celle.forEach(([l, v], i) => {
@@ -2005,8 +2012,9 @@ async function cambiaStato(id, st){
     if (!puo()) { toast("Nel frattempo la scheda è cambiata: controlla lo stato.", true); softRender(); return; }
   }
   S.busy = "…";
-  // un venditore cambia solo lo stato, nient'altro: è quello che controllano le regole del database
-  const ch = isCapo() ? {stato: st, agg: new Date().toISOString(), aggDa: ME} : {stato: st};
+  // un venditore cambia solo lo stato (e la data di ritiro), nient'altro: è quello che controllano le regole del database
+  // ritAt: quando è stata ritirata (sul telefono sta fuori dal testo della scheda); se si torna indietro si toglie
+  const ch = Object.assign({stato: st, ritAt: st === "Ritirata" ? new Date().toISOString() : ""}, isCapo() ? {agg: new Date().toISOString(), aggDa: ME} : {});
   try {
     await db.collection("ritiri").doc(id).update(ch);
     if (R[id]) R[id] = Object.assign({}, R[id], ch);
